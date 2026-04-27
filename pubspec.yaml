@@ -1,0 +1,53 @@
+name: mobile_bk
+description: "A new Flutter project."
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.7.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.2
+  http: ^1.2.0
+  shared_preferences: ^2.2.2
+  image_picker: ^1.2.1
+  file_picker: ^8.0.0
+  path_provider: ^2.1.2
+  http_parser: ^4.0.2
+  pdf: ^3.11.0
+  printing: ^5.13.0
+  url_launcher: ^6.3.2
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.9.4
+  excel: ^4.0.6
+  share_plus: ^12.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo_bk.jpeg"
+  adaptive_icon_background: "#1a237e"
+  adaptive_icon_foreground: "assets/images/logo_bk.jpeg"
+  web:
+    generate: true
+    image_path: "assets/images/logo_bk.jpeg"
+  windows:
+    generate: true
+    image_path: "assets/images/logo_bk.jpeg"

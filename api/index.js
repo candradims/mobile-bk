@@ -1,0 +1,141 @@
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
+import authRoutes from "./src/routes/authRoutes.js";
+import penggunaRoutes from "./src/routes/penggunaRoutes.js";
+import siswaRoutes from "./src/routes/siswaRoutes.js";
+import orangTuaRoutes from "./src/routes/orangTuaRoutes.js";
+import pelanggaranRoutes from "./src/routes/pelanggaranRoutes.js";
+import bimbinganRoutes from "./src/routes/bimbinganRoutes.js";
+import daftarPelanggaranRoutes from "./src/routes/daftarPelanggaranRoutes.js";
+import webChatRoutes from "./src/routes/webChatRoutes.js";
+import { AuthController } from "./src/controllers/AuthController.js";
+import { testConnection } from "./src/config/database.js";
+import { globalLimiter, authLimiter } from "./src/middleware/rateLimiter.js";
+
+// Get __dirname equivalent for ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load environment variables
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Rate Limiting - perlindungan global dari abuse & traffic spike
+app.use(globalLimiter);
+
+// Serve static files for uploads
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// Request logging middleware
+app.use((req, res, next) => {
+  console.log(`📨 ${req.method} ${req.path}`);
+  next();
+});
+
+// Health check endpoint
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Server API BK sedang berjalan!",
+    version: "1.0.0",
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Direct auth endpoints for backward compatibility (with auth rate limiter)
+app.post("/api/auth/login", authLimiter, AuthController.login);
+app.post("/api/auth/reset-password", authLimiter, AuthController.resetPassword);
+app.post("/api/auth/send-otp", authLimiter, AuthController.sendOtp);
+app.post("/api/auth/verify-otp", authLimiter, AuthController.verifyOtp);
+
+// Mount auth routes (includes all auth endpoints + profile)
+app.use("/api/auth", authRoutes);
+
+// Mount pengguna routes
+app.use("/api/pengguna", penggunaRoutes);
+
+// Mount siswa routes
+app.use("/api/siswa", siswaRoutes);
+
+// Mount orang tua routes
+app.use("/api/orang-tua", orangTuaRoutes);
+
+// Mount pelanggaran routes
+app.use("/api/pelanggaran", pelanggaranRoutes);
+
+// Mount bimbingan routes
+app.use("/api/bimbingan", bimbinganRoutes);
+
+// Mount daftar pelanggaran routes
+app.use("/api/daftar-pelanggaran", daftarPelanggaranRoutes);
+
+// Mount web chat routes
+app.use("/api/web-chat", webChatRoutes);
+
+// Test database connection endpoint
+app.get("/api/test-connection", async (req, res) => {
+  try {
+    const result = await testConnection();
+    res.json({
+      success: true,
+      message: "Database connection successful",
+      result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Database connection failed",
+      error: error.message,
+    });
+  }
+});
+
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error("❌ Server error:", err);
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || "Terjadi kesalahan server",
+    error: process.env.NODE_ENV === "development" ? err : undefined,
+  });
+});
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Endpoint tidak ditemukan",
+    path: req.path,
+  });
+});
+
+// Start server
+app.listen(PORT, async () => {
+  console.log("==========================================");
+  console.log(`🚀 API BK Server berjalan di port ${PORT}`);
+  console.log(`🌍 URL: http://localhost:${PORT}`);
+  console.log("==========================================");
+
+  // Test database connection on startup
+  try {
+    console.log("🔍 Testing database connection...");
+    await testConnection();
+    console.log("✅ Database connected successfully");
+  } catch (error) {
+    console.error("❌ Database connection failed:", error.message);
+    console.error("⚠️  Server started but database is not accessible");
+  }
+  console.log("==========================================\n");
+});
+
+export default app;
