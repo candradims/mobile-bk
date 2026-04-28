@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -63,6 +65,10 @@ class _ExportLaporanBimbinganModalState
     final navigator = Navigator.of(context);
 
     try {
+      final ByteData logoData = await rootBundle.load('assets/images/kop_logo.jpg');
+      final Uint8List logoBytes = logoData.buffer.asUint8List();
+      final logoImage = pw.MemoryImage(logoBytes);
+
       final pdf = pw.Document();
 
       pdf.addPage(
@@ -73,6 +79,64 @@ class _ExportLaporanBimbinganModalState
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
+                // KOP SURAT
+                pw.Row(
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  children: [
+                    // Logo
+                    pw.Container(
+                      width: 65,
+                      height: 80,
+                      child: pw.Image(logoImage),
+                    ),
+                    pw.SizedBox(width: 15),
+                    // Text Kop
+                    pw.Expanded(
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.center,
+                        children: [
+                          pw.Text(
+                            'PEMERINTAH PROVINSI JAWA TIMUR',
+                            style: pw.TextStyle(font: pw.Font.times(), fontSize: 14),
+                          ),
+                          pw.SizedBox(height: 1),
+                          pw.Text(
+                            'DINAS PENDIDIKAN',
+                            style: pw.TextStyle(font: pw.Font.times(), fontSize: 14),
+                          ),
+                          pw.SizedBox(height: 1),
+                          pw.Text(
+                            'SMK NEGERI 1 DRIYOREJO',
+                            style: pw.TextStyle(font: pw.Font.timesBold(), fontSize: 16),
+                          ),
+                          pw.SizedBox(height: 1),
+                          pw.Text(
+                            'Jalan Mirah Delima Kota Baru Driyorejo (KBD), Kabupaten Gresik, Jawa Timur 61177',
+                            style: pw.TextStyle(font: pw.Font.times(), fontSize: 9),
+                          ),
+                          pw.SizedBox(height: 1),
+                          pw.Text(
+                            'Telepon (031) 7580088',
+                            style: pw.TextStyle(font: pw.Font.times(), fontSize: 9),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                pw.SizedBox(height: 6),
+                // Garis Kop (Double line: Thick then thin)
+                pw.Container(
+                  width: double.infinity,
+                  child: pw.Column(
+                    children: [
+                      pw.Divider(thickness: 2.5, height: 2.5, color: PdfColors.black),
+                      pw.Divider(thickness: 0.8, height: 1.5, color: PdfColors.black),
+                    ],
+                  ),
+                ),
+                pw.SizedBox(height: 20),
+
                 // Header
                 pw.Center(
                   child: pw.Text(
@@ -80,7 +144,7 @@ class _ExportLaporanBimbinganModalState
                     style: pw.TextStyle(
                       fontSize: 18,
                       fontWeight: pw.FontWeight.bold,
-                      color: PdfColor.fromHex('#035b71'),
+                      color: PdfColors.black,
                     ),
                   ),
                 ),
@@ -88,49 +152,43 @@ class _ExportLaporanBimbinganModalState
                 pw.Center(
                   child: pw.Text(
                     'Tanggal Cetak: ${_getCurrentDate()}',
-                    style: pw.TextStyle(fontSize: 11, color: PdfColors.grey600),
+                    style: const pw.TextStyle(fontSize: 11, color: PdfColors.black),
                   ),
                 ),
                 pw.SizedBox(height: 16),
                 pw.Container(
                   height: 2,
-                  decoration: pw.BoxDecoration(
-                    gradient: pw.LinearGradient(
-                      colors: [
-                        PdfColor.fromHex('#00bfca'),
-                        PdfColor.fromHex('#00a2b9'),
-                      ],
-                    ),
-                  ),
+                  color: PdfColors.black,
                 ),
                 pw.SizedBox(height: 24),
 
-                // Data rows
-                _buildPdfRow('Tanggal', widget.laporanData['tanggal'] ?? '-'),
-                _buildPdfRow('NIS', widget.laporanData['nis'] ?? '-'),
-                _buildPdfRow(
-                  'Nama Siswa',
-                  widget.laporanData['namaSiswa'] ?? '-',
-                ),
-                _buildPdfRow('Jurusan', widget.laporanData['jurusan'] ?? '-'),
-                _buildPdfRow(
-                  'Nama Konselor',
-                  widget.laporanData['namaKonselor'] ?? '-',
-                ),
-                _buildPdfRow(
-                  'Jenis Bimbingan',
-                  widget.laporanData['jenis'] ?? '-',
-                ),
-
-                pw.SizedBox(height: 16),
-                _buildPdfSection(
-                  'Isi Bimbingan',
-                  widget.laporanData['isi'] ?? '-',
-                ),
-                pw.SizedBox(height: 16),
-                _buildPdfSection(
-                  'Tindakan',
-                  widget.laporanData['tindakan'] ?? '-',
+                // Data Table
+                pw.Table(
+                  border: pw.TableBorder.all(color: PdfColors.black),
+                  columnWidths: {
+                    0: const pw.FixedColumnWidth(120),
+                    1: const pw.FlexColumnWidth(),
+                  },
+                  children: [
+                    // Header
+                    pw.TableRow(
+                      decoration: const pw.BoxDecoration(
+                        color: PdfColors.grey200,
+                      ),
+                      children: [
+                        _buildTableHeaderCell('Field'),
+                        _buildTableHeaderCell('Keterangan'),
+                      ],
+                    ),
+                    _buildTableRow('Tanggal', widget.laporanData['tanggal'] ?? '-'),
+                    _buildTableRow('NIS', widget.laporanData['nis'] ?? '-'),
+                    _buildTableRow('Nama Siswa', widget.laporanData['namaSiswa'] ?? '-'),
+                    _buildTableRow('Jurusan', widget.laporanData['jurusan'] ?? '-'),
+                    _buildTableRow('Nama Konselor', widget.laporanData['namaKonselor'] ?? '-'),
+                    _buildTableRow('Jenis Bimbingan', widget.laporanData['jenis'] ?? '-'),
+                    _buildTableRow('Isi Bimbingan', widget.laporanData['isi'] ?? '-'),
+                    _buildTableRow('Tindakan', widget.laporanData['tindakan'] ?? '-'),
+                  ],
                 ),
 
                 pw.SizedBox(height: 40),
@@ -148,14 +206,14 @@ class _ExportLaporanBimbinganModalState
                           style: pw.TextStyle(
                             fontSize: 11,
                             fontWeight: pw.FontWeight.bold,
-                            color: PdfColor.fromHex('#035b71'),
+                            color: PdfColors.black,
                           ),
                         ),
                         pw.SizedBox(height: 50),
                         pw.Container(
                           width: 120,
                           height: 1,
-                          color: PdfColors.grey400,
+                          color: PdfColors.black,
                         ),
                         pw.SizedBox(height: 4),
                         pw.Text(
@@ -163,7 +221,7 @@ class _ExportLaporanBimbinganModalState
                           style: pw.TextStyle(
                             fontSize: 11,
                             fontWeight: pw.FontWeight.bold,
-                            color: PdfColor.fromHex('#035b71'),
+                            color: PdfColors.black,
                           ),
                         ),
                       ],
@@ -177,7 +235,7 @@ class _ExportLaporanBimbinganModalState
                 pw.Center(
                   child: pw.Text(
                     'Sistem Informasi Bimbingan Konseling - SI-BK',
-                    style: pw.TextStyle(fontSize: 9, color: PdfColors.grey400),
+                    style: const pw.TextStyle(fontSize: 9, color: PdfColors.black),
                   ),
                 ),
               ],
@@ -252,71 +310,42 @@ class _ExportLaporanBimbinganModalState
     }
   }
 
-  pw.Widget _buildPdfRow(String label, String value) {
-    return pw.Padding(
-      padding: const pw.EdgeInsets.symmetric(vertical: 4),
-      child: pw.Row(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.SizedBox(
-            width: 110,
-            child: pw.Text(
-              label,
-              style: pw.TextStyle(
-                fontSize: 11,
-                fontWeight: pw.FontWeight.bold,
-                color: PdfColors.grey700,
-              ),
-            ),
-          ),
-          pw.Text(
-            ': ',
-            style: pw.TextStyle(
-              fontSize: 11,
-              color: PdfColor.fromHex('#035b71'),
-            ),
-          ),
-          pw.Expanded(
-            child: pw.Text(
-              value,
-              style: pw.TextStyle(
-                fontSize: 11,
-                color: PdfColor.fromHex('#035b71'),
-              ),
-            ),
-          ),
-        ],
+  pw.Widget _buildTableHeaderCell(String text) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(8),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(
+          fontSize: 10,
+          fontWeight: pw.FontWeight.bold,
+          color: PdfColors.black,
+        ),
+        textAlign: pw.TextAlign.center,
       ),
     );
   }
 
-  pw.Widget _buildPdfSection(String label, String value) {
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
+  pw.TableRow _buildTableRow(String label, String value) {
+    return pw.TableRow(
       children: [
-        pw.Text(
-          '$label:',
-          style: pw.TextStyle(
-            fontSize: 11,
-            fontWeight: pw.FontWeight.bold,
-            color: PdfColors.grey700,
+        pw.Container(
+          padding: const pw.EdgeInsets.all(8),
+          child: pw.Text(
+            label,
+            style: pw.TextStyle(
+              fontSize: 10,
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColors.black,
+            ),
           ),
         ),
-        pw.SizedBox(height: 6),
         pw.Container(
-          width: double.infinity,
-          padding: const pw.EdgeInsets.all(12),
-          decoration: pw.BoxDecoration(
-            color: PdfColor.fromHex('#f8fafc'),
-            borderRadius: pw.BorderRadius.circular(6),
-            border: pw.Border.all(color: PdfColor.fromHex('#e2e8f0')),
-          ),
+          padding: const pw.EdgeInsets.all(8),
           child: pw.Text(
             value,
-            style: pw.TextStyle(
-              fontSize: 11,
-              color: PdfColor.fromHex('#035b71'),
-              lineSpacing: 4,
+            style: const pw.TextStyle(
+              fontSize: 10,
+              color: PdfColors.black,
             ),
           ),
         ),
