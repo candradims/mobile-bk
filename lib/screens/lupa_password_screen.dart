@@ -664,19 +664,14 @@ class _LupaPasswordScreenState extends State<LupaPasswordScreen>
   }
 
   Widget _buildTitle() {
-    return ShaderMask(
-      shaderCallback: (bounds) => const LinearGradient(
-        colors: [AppColors.secondary, AppColors.accent1, AppColors.primary],
-      ).createShader(bounds),
-      child: Text(
-        _getStepTitle(),
-        style: const TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-        textAlign: TextAlign.center,
+    return Text(
+      _getStepTitle(),
+      style: const TextStyle(
+        fontSize: 28,
+        fontWeight: FontWeight.bold,
+        color: AppColors.secondary,
       ),
+      textAlign: TextAlign.center,
     );
   }
 

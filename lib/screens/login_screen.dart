@@ -337,20 +337,14 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   Widget _buildTitle() {
-    return ShaderMask(
-      shaderCallback:
-          (bounds) => const LinearGradient(
-            colors: [AppColors.secondary, AppColors.accent1, AppColors.primary],
-          ).createShader(bounds),
-      child: const Text(
-        'SIBK',
-        style: TextStyle(
-          fontSize: 32,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
-        textAlign: TextAlign.center,
+    return const Text(
+      'SIBK',
+      style: TextStyle(
+        fontSize: 32,
+        fontWeight: FontWeight.bold,
+        color: AppColors.secondary,
       ),
+      textAlign: TextAlign.center,
     );
   }
 
