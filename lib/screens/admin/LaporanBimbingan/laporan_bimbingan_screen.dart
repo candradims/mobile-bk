@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart' show rootBundle;
+import 'dart:typed_data';
 import '../../../utils/api_config.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1172,10 +1174,9 @@ class _LaporanBimbinganScreenState extends State<LaporanBimbinganScreen> {
       final bulanIndonesia = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       final formattedDate = '${now.day} ${bulanIndonesia[now.month - 1]} ${now.year}';
 
-      // Define Colors
-      final tealDark = PdfColor.fromHex('#067083');
-      final tealLight = PdfColor.fromHex('#00B4D8');
-      final rowColorOdd = PdfColor.fromHex('#F4F7FB');
+      final ByteData logoData = await rootBundle.load('assets/images/kop_logo.jpg');
+      final Uint8List logoBytes = logoData.buffer.asUint8List();
+      final logoImage = pw.MemoryImage(logoBytes);
 
       final pdf = pw.Document();
 
@@ -1185,51 +1186,108 @@ class _LaporanBimbinganScreenState extends State<LaporanBimbinganScreen> {
           margin: const pw.EdgeInsets.all(15 * PdfPageFormat.mm),
           build: (pw.Context context) {
             return [
+              // KOP SURAT
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.center,
+                children: [
+                  // Logo
+                  pw.Container(
+                    width: 65,
+                    height: 80,
+                    child: pw.Image(logoImage),
+                  ),
+                  pw.SizedBox(width: 15),
+                  // Text Kop
+                  pw.Expanded(
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
+                      children: [
+                        pw.Text(
+                          'PEMERINTAH PROVINSI JAWA TIMUR',
+                          style: pw.TextStyle(font: pw.Font.times(), fontSize: 14),
+                        ),
+                        pw.SizedBox(height: 1),
+                        pw.Text(
+                          'DINAS PENDIDIKAN',
+                          style: pw.TextStyle(font: pw.Font.times(), fontSize: 14),
+                        ),
+                        pw.SizedBox(height: 1),
+                        pw.Text(
+                          'SMK NEGERI 1 DRIYOREJO',
+                          style: pw.TextStyle(font: pw.Font.timesBold(), fontSize: 16),
+                        ),
+                        pw.SizedBox(height: 1),
+                        pw.Text(
+                          'Jalan Mirah Delima Kota Baru Driyorejo (KBD), Kabupaten Gresik, Jawa Timur 61177',
+                          style: pw.TextStyle(font: pw.Font.times(), fontSize: 9),
+                        ),
+                        pw.SizedBox(height: 1),
+                        pw.Text(
+                          'Telepon (031) 7580088',
+                          style: pw.TextStyle(font: pw.Font.times(), fontSize: 9),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              pw.SizedBox(height: 6),
+              // Garis Kop (Double line: Thick then thin)
+              pw.Container(
+                width: double.infinity,
+                child: pw.Column(
+                  children: [
+                    pw.Divider(thickness: 2.5, height: 2.5, color: PdfColors.black),
+                    pw.Divider(thickness: 0.8, height: 1.5, color: PdfColors.black),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 20),
+
               // HEADER
-              pw.Text(
-                'Laporan Bimbingan Konseling - Berdasarkan Jurusan',
-                style: pw.TextStyle(
-                  color: tealDark,
-                  fontSize: 18,
-                  fontWeight: pw.FontWeight.bold,
+              pw.Center(
+                child: pw.Text(
+                  'LAPORAN BIMBINGAN KONSELING - BERDASARKAN JURUSAN',
+                  style: pw.TextStyle(
+                    color: PdfColors.black,
+                    fontSize: 14,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
                 ),
               ),
               pw.SizedBox(height: 6),
-              pw.Text(
-                'Jurusan: $_filterJurusan | Tanggal Cetak: $formattedDate',
-                style: pw.TextStyle(
-                  color: PdfColors.grey700,
-                  fontSize: 11,
+              pw.Center(
+                child: pw.Text(
+                  'Jurusan: $_filterJurusan | Tanggal Cetak: $formattedDate',
+                  style: const pw.TextStyle(
+                    color: PdfColors.black,
+                    fontSize: 11,
+                  ),
                 ),
-              ),
-              pw.SizedBox(height: 10),
-              pw.Container(
-                height: 2,
-                color: tealLight,
               ),
               pw.SizedBox(height: 15),
 
               // TABLE
               pw.TableHelper.fromTextArray(
                 headerStyle: pw.TextStyle(
-                  color: PdfColors.white,
+                  color: PdfColors.black,
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 10,
                 ),
-                headerDecoration: pw.BoxDecoration(
-                  color: tealDark,
+                headerDecoration: const pw.BoxDecoration(
+                  color: PdfColors.grey200,
                 ),
                 cellStyle: const pw.TextStyle(
                   fontSize: 9,
-                  color: PdfColors.grey900,
+                  color: PdfColors.black,
                 ),
                 rowDecoration: const pw.BoxDecoration(
-                  border: pw.Border(),
-                ), // Normal rows
-                oddRowDecoration: pw.BoxDecoration(
-                  color: rowColorOdd,
-                ), // Zebra striping
-                border: pw.TableBorder(), // No grid lines
+                  border: pw.Border(), // Normal rows
+                ),
+                oddRowDecoration: const pw.BoxDecoration(
+                  color: PdfColors.white, // No zebra striping for monochrome
+                ),
+                border: pw.TableBorder.all(color: PdfColors.black),
                 cellPadding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 6),
                 cellAlignments: {
                   0: pw.Alignment.center,
@@ -1279,7 +1337,7 @@ class _LaporanBimbinganScreenState extends State<LaporanBimbinganScreen> {
                       pw.Text(
                         'Tanda tangan',
                         style: pw.TextStyle(
-                          color: tealDark,
+                          color: PdfColors.black,
                           fontWeight: pw.FontWeight.bold,
                           fontSize: 11,
                         ),

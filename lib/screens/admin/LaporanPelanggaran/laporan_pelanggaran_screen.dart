@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart' show rootBundle;
+import 'dart:typed_data';
 import 'dart:io';
 import '../../../utils/api_config.dart';
 import 'package:flutter/material.dart';
@@ -1451,10 +1453,9 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
       final formattedDate =
           '${now.day} ${bulanIndonesia[now.month - 1]} ${now.year}';
 
-      // Define Colors
-      final tealDark = PdfColor.fromHex('#067083');
-      final tealLight = PdfColor.fromHex('#00B4D8');
-      final rowColorOdd = PdfColor.fromHex('#F4F7FB');
+      final ByteData logoData = await rootBundle.load('assets/images/kop_logo.jpg');
+      final Uint8List logoBytes = logoData.buffer.asUint8List();
+      final logoImage = pw.MemoryImage(logoBytes);
 
       final pdf = pw.Document();
 
@@ -1472,7 +1473,7 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
       ];
       tableRows.add(
         pw.TableRow(
-          decoration: pw.BoxDecoration(color: tealDark),
+          decoration: const pw.BoxDecoration(color: PdfColors.grey200),
           children:
               headerTexts
                   .map(
@@ -1484,7 +1485,7 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
                       child: pw.Text(
                         h,
                         style: pw.TextStyle(
-                          color: PdfColors.white,
+                          color: PdfColors.black,
                           fontWeight: pw.FontWeight.bold,
                           fontSize: 10,
                         ),
@@ -1508,11 +1509,14 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
             .join('\n');
         final jmlContent = '$jmlText\n\n$listPelanggaran';
 
-        final bgColor = i % 2 != 0 ? rowColorOdd : PdfColors.white;
+        final bgColor = PdfColors.white;
 
         tableRows.add(
           pw.TableRow(
-            decoration: pw.BoxDecoration(color: bgColor),
+            decoration: pw.BoxDecoration(
+              color: bgColor,
+              border: pw.Border.all(color: PdfColors.black),
+            ),
             children: [
               pw.Padding(
                 padding: const pw.EdgeInsets.symmetric(
@@ -1587,27 +1591,90 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
           margin: const pw.EdgeInsets.all(15 * PdfPageFormat.mm),
           build: (pw.Context context) {
             return [
+              // KOP SURAT
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.center,
+                children: [
+                  // Logo
+                  pw.Container(
+                    width: 65,
+                    height: 80,
+                    child: pw.Image(logoImage),
+                  ),
+                  pw.SizedBox(width: 15),
+                  // Text Kop
+                  pw.Expanded(
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.center,
+                      children: [
+                        pw.Text(
+                          'PEMERINTAH PROVINSI JAWA TIMUR',
+                          style: pw.TextStyle(font: pw.Font.times(), fontSize: 14),
+                        ),
+                        pw.SizedBox(height: 1),
+                        pw.Text(
+                          'DINAS PENDIDIKAN',
+                          style: pw.TextStyle(font: pw.Font.times(), fontSize: 14),
+                        ),
+                        pw.SizedBox(height: 1),
+                        pw.Text(
+                          'SMK NEGERI 1 DRIYOREJO',
+                          style: pw.TextStyle(font: pw.Font.timesBold(), fontSize: 16),
+                        ),
+                        pw.SizedBox(height: 1),
+                        pw.Text(
+                          'Jalan Mirah Delima Kota Baru Driyorejo (KBD), Kabupaten Gresik, Jawa Timur 61177',
+                          style: pw.TextStyle(font: pw.Font.times(), fontSize: 9),
+                        ),
+                        pw.SizedBox(height: 1),
+                        pw.Text(
+                          'Telepon (031) 7580088',
+                          style: pw.TextStyle(font: pw.Font.times(), fontSize: 9),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              pw.SizedBox(height: 6),
+              // Garis Kop (Double line: Thick then thin)
+              pw.Container(
+                width: double.infinity,
+                child: pw.Column(
+                  children: [
+                    pw.Divider(thickness: 2.5, height: 2.5, color: PdfColors.black),
+                    pw.Divider(thickness: 0.8, height: 1.5, color: PdfColors.black),
+                  ],
+                ),
+              ),
+              pw.SizedBox(height: 20),
+
               // HEADER
-              pw.Text(
-                'Laporan Pelanggaran Siswa - Berdasarkan Jurusan',
-                style: pw.TextStyle(
-                  color: tealDark,
-                  fontSize: 18,
-                  fontWeight: pw.FontWeight.bold,
+              pw.Center(
+                child: pw.Text(
+                  'LAPORAN PELANGGARAN SISWA - BERDASARKAN JURUSAN',
+                  style: pw.TextStyle(
+                    color: PdfColors.black,
+                    fontSize: 14,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
                 ),
               ),
               pw.SizedBox(height: 6),
-              pw.Text(
-                'Jurusan: $_filterJurusan | Tanggal Cetak: $formattedDate',
-                style: pw.TextStyle(color: PdfColors.grey700, fontSize: 11),
+              pw.Center(
+                child: pw.Text(
+                  'Jurusan: $_filterJurusan | Tanggal Cetak: $formattedDate',
+                  style: const pw.TextStyle(
+                    color: PdfColors.black,
+                    fontSize: 11,
+                  ),
+                ),
               ),
-              pw.SizedBox(height: 10),
-              pw.Container(height: 2, color: tealLight),
               pw.SizedBox(height: 15),
 
               // TABLE
               pw.Table(
-                border: pw.TableBorder(),
+                border: pw.TableBorder.all(color: PdfColors.black),
                 columnWidths: {
                   0: const pw.FlexColumnWidth(0.5), // No
                   1: const pw.FlexColumnWidth(1.5), // NIS
@@ -1630,7 +1697,7 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
                       pw.Text(
                         'Tanda tangan',
                         style: pw.TextStyle(
-                          color: tealDark,
+                          color: PdfColors.black,
                           fontWeight: pw.FontWeight.bold,
                           fontSize: 11,
                         ),
