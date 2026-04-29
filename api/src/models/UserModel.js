@@ -7,7 +7,7 @@ export class UserModel {
       const { data, error } = await db
         .selectColumns(
           "pengguna",
-          "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, created_at, updated_at"
+          "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at",
         )
         .eq("email", email)
         .maybeSingle();
@@ -26,7 +26,7 @@ export class UserModel {
       const { data, error } = await db
         .selectColumns(
           "pengguna",
-          "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, created_at, updated_at"
+          "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at",
         )
         .eq("id_pengguna", id)
         .maybeSingle();
@@ -44,7 +44,7 @@ export class UserModel {
     try {
       const { data, error } = await db.selectColumns(
         "pengguna",
-        "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, created_at, updated_at"
+        "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at",
       );
 
       if (error) throw error;
@@ -165,7 +165,7 @@ export class UserModel {
       const { data, error } = await db
         .selectColumns(
           "pengguna",
-          "id_pengguna, nama, email, role, tanggal_daftar, is_active, created_at, updated_at"
+          "id_pengguna, nama, email, role, tanggal_daftar, is_active, notifikasi_last_read, created_at, updated_at",
         )
         .eq("role", role);
 
@@ -183,7 +183,7 @@ export class UserModel {
       const { data, error } = await db
         .selectColumns(
           "pengguna",
-          "id_pengguna, nama, email, role, tanggal_daftar, is_active, created_at, updated_at"
+          "id_pengguna, nama, email, role, tanggal_daftar, is_active, notifikasi_last_read, created_at, updated_at",
         )
         .eq("nama", nama)
         .eq("role", role)
@@ -193,6 +193,27 @@ export class UserModel {
       return data;
     } catch (error) {
       console.error("❌ Error getting user by nama and role:", error.message);
+      throw error;
+    }
+  }
+
+  // Update notifikasi_last_read
+  static async updateNotifikasiLastRead(id) {
+    try {
+      if (!id) throw new Error("User ID tidak boleh kosong");
+
+      const updateData = {
+        notifikasi_last_read: new Date().toISOString(),
+      };
+
+      const { data, error } = await db.update("pengguna", updateData, {
+        id_pengguna: id,
+      });
+
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error("❌ Error updating notifikasi_last_read:", error.message);
       throw error;
     }
   }

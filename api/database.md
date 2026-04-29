@@ -176,3 +176,11 @@ DROP COLUMN IF EXISTS attachment_type;
 Kolom untuk menyimpan URL/path file PDF surat undangan yang diupload admin
 ALTER TABLE daftar_pelanggaran
 ADD COLUMN surat_undangan TEXT;
+
+-- ============================================
+-- MIGRATION: Tambah kolom notifikasi_last_read pada pengguna
+-- ============================================
+-- Kolom untuk menyimpan timestamp terakhir kali user membuka menu notifikasi
+-- Digunakan untuk menghitung badge unread notifikasi
+ALTER TABLE pengguna
+ADD COLUMN notifikasi_last_read TIMESTAMP WITH TIME ZONE DEFAULT NOW();
