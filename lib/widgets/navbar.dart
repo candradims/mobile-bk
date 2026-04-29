@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
+import '../services/notifikasi_navbar.dart';
 
 class Navbar extends StatefulWidget {
   final String pageTitle;
@@ -216,6 +217,11 @@ class _NavbarState extends State<Navbar> {
                 ],
               ),
             ),
+            // Notifikasi (Siswa & Orang Tua only)
+            if (['siswa', 'orangtua', 'orang_tua', 'orang tua'].contains(widget.userRole.toLowerCase())) ...[
+              NotifikasiNavbar(userRole: widget.userRole),
+              const SizedBox(width: 8),
+            ],
             // Profile avatar
             _buildMobileAvatar(),
           ],
@@ -466,7 +472,13 @@ class _NavbarState extends State<Navbar> {
   Widget _buildRightSection(bool isSmallScreen) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
-      children: [Flexible(child: _buildUserProfile(isSmallScreen))],
+      children: [
+        if (['siswa', 'orangtua', 'orang_tua', 'orang tua'].contains(widget.userRole.toLowerCase())) ...[
+          NotifikasiNavbar(userRole: widget.userRole),
+          const SizedBox(width: 12),
+        ],
+        Flexible(child: _buildUserProfile(isSmallScreen))
+      ],
     );
   }
 
