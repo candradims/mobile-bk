@@ -99,9 +99,15 @@ class _LaporanBimbinganScreenState extends State<LaporanBimbinganScreen> {
                       'isi': item['isi'] ?? '-',
                       'tindakan': item['tindakan'] ?? '-',
                       'suratHomeVisit': item['surat_home_visit'],
+                      '_sortDate': item['updated_at'] ?? item['created_at'] ?? item['tanggal'] ?? '',
                     },
                   )
-                  .toList();
+                  .toList()
+                ..sort((a, b) {
+                  final dateA = DateTime.tryParse(a['_sortDate'] ?? '') ?? DateTime(2000);
+                  final dateB = DateTime.tryParse(b['_sortDate'] ?? '') ?? DateTime(2000);
+                  return dateB.compareTo(dateA); // DESC: terbaru di atas
+                });
 
           setState(() {
             _laporanData = List<Map<String, dynamic>>.from(transformedData);
