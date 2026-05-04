@@ -1,11 +1,12 @@
-import { db } from "../config/database.js";
+import { db, supabase } from "../config/database.js";
 
 export class DaftarPelanggaranModel {
   // Get all daftar pelanggaran with joins
   static async getAllDaftarPelanggaran() {
-    const { data, error } = await db.selectColumns(
-      "daftar_pelanggaran",
-      `
+    const { data, error } = await supabase
+      .from("daftar_pelanggaran")
+      .select(
+        `
         id_daftar_pelanggaran,
         siswa_id,
         pelanggaran_id,
@@ -37,7 +38,8 @@ export class DaftarPelanggaranModel {
           hukuman
         )
       `,
-    );
+      )
+      .order("created_at", { ascending: false });
 
     if (error) {
       throw new Error(`Failed to get all daftar pelanggaran: ${error.message}`);
@@ -93,9 +95,10 @@ export class DaftarPelanggaranModel {
 
   // Get daftar pelanggaran by siswa ID
   static async getDaftarPelanggaranBySiswaId(siswaId) {
-    const { data, error } = await db.selectColumns(
-      "daftar_pelanggaran",
-      `
+    const { data, error } = await supabase
+      .from("daftar_pelanggaran")
+      .select(
+        `
         id_daftar_pelanggaran,
         siswa_id,
         pelanggaran_id,
@@ -124,8 +127,9 @@ export class DaftarPelanggaranModel {
           hukuman
         )
       `,
-      { siswa_id: siswaId },
-    );
+      )
+      .eq("siswa_id", siswaId)
+      .order("created_at", { ascending: false });
 
     if (error) {
       throw new Error(

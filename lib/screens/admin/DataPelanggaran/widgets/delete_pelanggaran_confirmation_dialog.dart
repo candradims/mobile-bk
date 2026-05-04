@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../../../utils/app_colors.dart';
+import '../../../../utils/api_config.dart';
 
 class DeletePelanggaranConfirmationDialog extends StatefulWidget {
   final Map<String, dynamic> pelanggaranData;
@@ -41,7 +42,7 @@ class _DeletePelanggaranConfirmationDialogState
       final id = widget.pelanggaranData['id'];
 
       final response = await http.delete(
-        Uri.parse('http://localhost:3000/api/pelanggaran/$id'),
+        Uri.parse('${ApiConfig.baseUrl}/api/pelanggaran/$id'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',

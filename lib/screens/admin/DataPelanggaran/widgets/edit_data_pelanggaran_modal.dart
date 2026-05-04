@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../../../utils/app_colors.dart';
+import '../../../../utils/api_config.dart';
 
 class EditDataPelanggaranModal extends StatefulWidget {
   final Map<String, dynamic> pelanggaranData;
@@ -162,7 +163,7 @@ class _EditDataPelanggaranModalState extends State<EditDataPelanggaranModal> {
       };
 
       final response = await http.put(
-        Uri.parse('http://localhost:3000/api/pelanggaran/$id'),
+        Uri.parse('${ApiConfig.baseUrl}/api/pelanggaran/$id'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',

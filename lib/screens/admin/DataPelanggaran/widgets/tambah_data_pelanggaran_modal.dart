@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../../../utils/app_colors.dart';
+import '../../../../utils/api_config.dart';
 
 class TambahDataPelanggaranModal extends StatefulWidget {
   const TambahDataPelanggaranModal({super.key});
@@ -108,7 +109,7 @@ class _TambahDataPelanggaranModalState
       };
 
       final response = await http.post(
-        Uri.parse('http://localhost:3000/api/pelanggaran'),
+        Uri.parse('${ApiConfig.baseUrl}/api/pelanggaran'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
