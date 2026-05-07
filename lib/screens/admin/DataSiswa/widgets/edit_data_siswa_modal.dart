@@ -28,10 +28,10 @@ class _EditDataSiswaModalState extends State<EditDataSiswaModal> {
   late TextEditingController _teleponController;
   late TextEditingController _hobiController;
   late TextEditingController _citaCitaController;
+  late TextEditingController _jurusanController;
 
   DateTime? _tanggalLahir;
   String _selectedAgama = 'Islam';
-  String _selectedJurusan = '';
   bool _isLoading = false;
 
   final List<String> _agamaOptions = [
@@ -67,7 +67,7 @@ class _EditDataSiswaModalState extends State<EditDataSiswaModal> {
     );
 
     _selectedAgama = widget.siswaData['agama'] ?? 'Islam';
-    _selectedJurusan = widget.siswaData['jurusan'] ?? '';
+    _jurusanController = TextEditingController(text: widget.siswaData['jurusan'] ?? '');
 
     // Parse tanggal lahir
     if (widget.siswaData['originalTanggalLahir'] != null) {
@@ -79,10 +79,6 @@ class _EditDataSiswaModalState extends State<EditDataSiswaModal> {
         debugPrint('Error parsing date: $e');
       }
     }
-
-    if (_selectedJurusan.isEmpty && widget.jurusanOptions.isNotEmpty) {
-      _selectedJurusan = widget.jurusanOptions.first;
-    }
   }
 
   @override
@@ -92,6 +88,7 @@ class _EditDataSiswaModalState extends State<EditDataSiswaModal> {
     _tempatLahirController.dispose();
     _alamatController.dispose();
     _teleponController.dispose();
+    _jurusanController.dispose();
     _hobiController.dispose();
     _citaCitaController.dispose();
     super.dispose();
@@ -154,7 +151,7 @@ class _EditDataSiswaModalState extends State<EditDataSiswaModal> {
           'agama': _selectedAgama,
           'alamat': _alamatController.text,
           'telepon': _teleponController.text,
-          'jurusan': _selectedJurusan,
+          'jurusan': _jurusanController.text,
           'hobi': _hobiController.text.isEmpty ? null : _hobiController.text,
           'cita_cita':
               _citaCitaController.text.isEmpty
@@ -336,13 +333,16 @@ class _EditDataSiswaModalState extends State<EditDataSiswaModal> {
                                       : null,
                         ),
                         const SizedBox(height: 16),
-                        _buildDropdownField(
+                        _buildInputField(
                           label: 'Jurusan',
-                          value: _selectedJurusan,
-                          items: widget.jurusanOptions,
+                          controller: _jurusanController,
+                          hint: 'Masukkan jurusan',
                           icon: Icons.school,
-                          onChanged:
-                              (v) => setState(() => _selectedJurusan = v!),
+                          validator:
+                              (v) =>
+                                  v?.isEmpty == true
+                                      ? 'Jurusan harus diisi'
+                                      : null,
                         ),
                         const SizedBox(height: 16),
                         _buildInputField(
