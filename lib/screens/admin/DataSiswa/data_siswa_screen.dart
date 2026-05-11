@@ -784,69 +784,86 @@ class _DataSiswaScreenState extends State<DataSiswaScreen> {
   }
 
   Widget _buildPagination() {
+    final startIndex = (_currentPage - 1) * _itemsPerPage + 1;
+    final endIndex = (_currentPage * _itemsPerPage).clamp(
+      0,
+      _filteredSiswa.length,
+    );
+
     return Container(
       padding: const EdgeInsets.all(16),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Color(0xFFf1f5f9), width: 2)),
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Previous Button
-          GestureDetector(
-            onTap:
-                _currentPage > 1 ? () => setState(() => _currentPage--) : null,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color:
-                    _currentPage > 1
-                        ? AppColors.secondary.withValues(alpha: 0.1)
-                        : Colors.grey[100],
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                Icons.chevron_left,
-                color:
-                    _currentPage > 1 ? AppColors.secondary : Colors.grey[400],
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-
-          // Page Info
           Text(
-            'Halaman $_currentPage dari $_totalPages',
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
+            '$startIndex - $endIndex dari ${_filteredSiswa.length}',
+            style: const TextStyle(color: Color(0xFF334155), fontSize: 12),
           ),
-          const SizedBox(width: 16),
-
-          // Next Button
-          GestureDetector(
-            onTap:
-                _currentPage < _totalPages
-                    ? () => setState(() => _currentPage++)
-                    : null,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color:
-                    _currentPage < _totalPages
-                        ? AppColors.secondary.withValues(alpha: 0.1)
-                        : Colors.grey[100],
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                Icons.chevron_right,
-                color:
-                    _currentPage < _totalPages
-                        ? AppColors.secondary
-                        : Colors.grey[400],
-              ),
-            ),
+          Row(
+            children: [
+              _buildPageButton('Prev', _currentPage > 1, () {
+                setState(() => _currentPage--);
+              }),
+              const SizedBox(width: 8),
+              ...List.generate(_totalPages.clamp(0, 5), (index) {
+                final pageNum = index + 1;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _buildPageButton(
+                    '$pageNum',
+                    true,
+                    () => setState(() => _currentPage = pageNum),
+                    isActive: _currentPage == pageNum,
+                  ),
+                );
+              }),
+              const SizedBox(width: 8),
+              _buildPageButton('Next', _currentPage < _totalPages, () {
+                setState(() => _currentPage++);
+              }),
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPageButton(
+    String text,
+    bool enabled,
+    VoidCallback onPressed, {
+    bool isActive = false,
+  }) {
+    return GestureDetector(
+      onTap: enabled ? onPressed : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          gradient:
+              isActive
+                  ? const LinearGradient(
+                    colors: [AppColors.secondary, AppColors.tertiary],
+                  )
+                  : null,
+          color:
+              isActive ? null : (enabled ? Colors.grey[200] : Colors.grey[100]),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color:
+                isActive
+                    ? Colors.white
+                    : (enabled ? Colors.grey[700] : Colors.grey[400]),
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }

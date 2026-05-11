@@ -1272,117 +1272,85 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
 
   Widget _buildPagination() {
     final startIndex = (_currentPage - 1) * _itemsPerPage + 1;
-    final endIndex =
-        (_currentPage * _itemsPerPage) > _filteredData.length
-            ? _filteredData.length
-            : (_currentPage * _itemsPerPage);
+    final endIndex = (_currentPage * _itemsPerPage).clamp(
+      0,
+      _filteredData.length,
+    );
 
     return Container(
       padding: const EdgeInsets.all(16),
-      child: Column(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Color(0xFFf1f5f9), width: 2)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Info text
           Text(
-            'Menampilkan $startIndex - $endIndex dari ${_filteredData.length} data',
-            style: TextStyle(color: Colors.grey[600], fontSize: 12),
+            '$startIndex - $endIndex dari ${_filteredData.length}',
+            style: const TextStyle(color: Color(0xFF334155), fontSize: 12),
           ),
-          const SizedBox(height: 12),
-          // Pagination buttons
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Previous Button
-              GestureDetector(
-                onTap:
-                    _currentPage > 1
-                        ? () => setState(() => _currentPage--)
-                        : null,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
+              _buildPageButton('Prev', _currentPage > 1, () {
+                setState(() => _currentPage--);
+              }),
+              const SizedBox(width: 8),
+              ...List.generate(_totalPages.clamp(0, 5), (index) {
+                final pageNum = index + 1;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _buildPageButton(
+                    '$pageNum',
+                    true,
+                    () => setState(() => _currentPage = pageNum),
+                    isActive: _currentPage == pageNum,
                   ),
-                  decoration: BoxDecoration(
-                    gradient:
-                        _currentPage > 1
-                            ? const LinearGradient(
-                              colors: [AppColors.secondary, AppColors.tertiary],
-                            )
-                            : null,
-                    color: _currentPage > 1 ? null : Colors.grey[200],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    'Prev',
-                    style: TextStyle(
-                      color: _currentPage > 1 ? Colors.white : Colors.grey[400],
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-
-              // Page Info
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFe2e8f0)),
-                ),
-                child: Text(
-                  '$_currentPage / $_totalPages',
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-
-              // Next Button
-              GestureDetector(
-                onTap:
-                    _currentPage < _totalPages
-                        ? () => setState(() => _currentPage++)
-                        : null,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient:
-                        _currentPage < _totalPages
-                            ? const LinearGradient(
-                              colors: [AppColors.secondary, AppColors.tertiary],
-                            )
-                            : null,
-                    color: _currentPage < _totalPages ? null : Colors.grey[200],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    'Next',
-                    style: TextStyle(
-                      color:
-                          _currentPage < _totalPages
-                              ? Colors.white
-                              : Colors.grey[400],
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
+                );
+              }),
+              const SizedBox(width: 8),
+              _buildPageButton('Next', _currentPage < _totalPages, () {
+                setState(() => _currentPage++);
+              }),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPageButton(
+    String text,
+    bool enabled,
+    VoidCallback onPressed, {
+    bool isActive = false,
+  }) {
+    return GestureDetector(
+      onTap: enabled ? onPressed : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          gradient:
+              isActive
+                  ? const LinearGradient(
+                    colors: [AppColors.secondary, AppColors.tertiary],
+                  )
+                  : null,
+          color:
+              isActive ? null : (enabled ? Colors.grey[200] : Colors.grey[100]),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color:
+                isActive
+                    ? Colors.white
+                    : (enabled ? Colors.grey[700] : Colors.grey[400]),
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
