@@ -93,7 +93,6 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
         if (penggunaData['success'] == true && penggunaData['data'] != null) {
           for (var user in penggunaData['data']) {
             final role = (user['role'] ?? '').toString().toLowerCase();
-            if (role == 'siswa') totalSiswa++;
             if (role == 'orang tua') totalWaliMurid++;
           }
         }
@@ -198,11 +197,14 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
         }
       }
 
-      // Process siswa per jurusan for chart
+      // Process siswa per jurusan for chart and total siswa
       if (siswaRes.statusCode == 200) {
         final siswaData = json.decode(siswaRes.body);
         if (siswaData['success'] == true && siswaData['data'] != null) {
-          for (var siswa in siswaData['data']) {
+          final siswaList = siswaData['data'] as List;
+          totalSiswa = siswaList.length;
+          
+          for (var siswa in siswaList) {
             final jurusan = siswa['jurusan'] ?? 'Tidak Diketahui';
             if (!jurusanStats.containsKey(jurusan)) {
               jurusanStats[jurusan] = {
