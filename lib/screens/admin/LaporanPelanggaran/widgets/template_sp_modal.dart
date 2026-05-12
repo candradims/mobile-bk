@@ -303,6 +303,20 @@ class _TemplateSPModalState extends State<TemplateSPModal> {
               pw.SizedBox(height: 25),
 
               // MENGETAHUI & SIGNATURES AREA
+              // DATE
+              pw.Row(
+                children: [
+                  pw.Expanded(child: pw.SizedBox()), // Kolom kiri kosong
+                  pw.Expanded(
+                    child: pw.Padding(
+                      padding: const pw.EdgeInsets.only(left: 30),
+                      child: pw.Text('Gresik, ${now.day} ${bulanIndonesia[now.month - 1]} ${now.year}', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                    ),
+                  ),
+                ],
+              ),
+              pw.SizedBox(height: 10),
+              
               // SIGNATURES ROW 1: Orang Tua & Siswa
               pw.Row(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -327,8 +341,6 @@ class _TemplateSPModalState extends State<TemplateSPModal> {
                       child: pw.Column(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
-                          pw.Text('Gresik, ${now.day} ${bulanIndonesia[now.month - 1]} ${now.year}', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
-                          pw.SizedBox(height: 10),
                           pw.Text('Yang membuat pernyataan,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
                           pw.SizedBox(height: 2),
                           pw.Text('Siswa,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
