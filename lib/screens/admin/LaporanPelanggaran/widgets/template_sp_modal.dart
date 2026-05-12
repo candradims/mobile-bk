@@ -303,33 +303,24 @@ class _TemplateSPModalState extends State<TemplateSPModal> {
               pw.SizedBox(height: 25),
 
               // MENGETAHUI & SIGNATURES AREA
+              // SIGNATURES ROW 1: Orang Tua & Siswa
               pw.Row(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  // Kolom Kiri
+                  // Kolom Kiri: Orang Tua
                   pw.Expanded(
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
-                        pw.Text('Mengetahui Orang Tua,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                        pw.Text('Mengetahui,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                        pw.SizedBox(height: 2),
+                        pw.Text('Orang Tua Siswa,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
                         pw.SizedBox(height: 60),
                         pw.Container(width: 150, child: pw.Divider(thickness: 1, color: PdfColors.black)),
-                        pw.SizedBox(height: 6),
-
-                        pw.Text('Mengetahui,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
-                        pw.SizedBox(height: 4),
-                        pw.Text('Kepala SMKN 1 Driyorejo', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
-                        pw.SizedBox(height: 60),
-
-                        pw.Text('NUNUK ISDANTI, S.Pd., M.Pd.', style: pw.TextStyle(font: pw.Font.timesBold(), fontSize: 12)),
-                        pw.Container(width: 175, child: pw.Divider(thickness: 1, color: PdfColors.black)),
-                        pw.SizedBox(height: 2),
-                        pw.Text('NIP. 197905242007012010', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
                       ],
                     ),
                   ),
-
-                  // Kolom Kanan
+                  // Kolom Kanan: Siswa
                   pw.Expanded(
                     child: pw.Padding(
                       padding: const pw.EdgeInsets.only(left: 30),
@@ -337,10 +328,11 @@ class _TemplateSPModalState extends State<TemplateSPModal> {
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
                           pw.Text('Gresik, ${now.day} ${bulanIndonesia[now.month - 1]} ${now.year}', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
-                          pw.SizedBox(height: 4),
+                          pw.SizedBox(height: 10),
                           pw.Text('Yang membuat pernyataan,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                          pw.SizedBox(height: 2),
+                          pw.Text('Siswa,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
                           
-                          // Materai Block
                           if (spNumber >= 3) ...[
                             pw.SizedBox(height: 10),
                             pw.Container(
@@ -363,20 +355,74 @@ class _TemplateSPModalState extends State<TemplateSPModal> {
                           ],
                           
                           pw.Container(width: 150, child: pw.Divider(thickness: 1, color: PdfColors.black)),
-                          pw.SizedBox(height: 6),
-
-                          pw.SizedBox(height: 16), // space to match Kepala SMKN 1 Driyorejo
-                          pw.Text('Wali Kelas', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
-                          pw.SizedBox(height: 60),
-                          
-                          pw.Container(width: 150, child: pw.Divider(thickness: 1, color: PdfColors.black)),
                           pw.SizedBox(height: 2),
-                          pw.Text('NIP', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                          pw.Text('NIS ....................................', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
                         ],
                       ),
                     ),
                   ),
                 ],
+              ),
+              
+              pw.SizedBox(height: 20),
+              
+              // SIGNATURES ROW 2: Tim Tata Tertib & Wali Kelas
+              pw.Center(
+                child: pw.Text('Mengetahui,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+              ),
+              pw.SizedBox(height: 10),
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  // Kolom Kiri: Tim Tata Tertib
+                  pw.Expanded(
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text('Tim Tata Tertib Kesiswaan,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                        pw.SizedBox(height: 60),
+                        pw.Container(width: 150, child: pw.Divider(thickness: 1, color: PdfColors.black)),
+                        pw.SizedBox(height: 2),
+                        pw.Text('NIP. ....................................', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                  // Kolom Kanan: Wali Kelas
+                  pw.Expanded(
+                    child: pw.Padding(
+                      padding: const pw.EdgeInsets.only(left: 30),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text('Wali Kelas ........................', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                          pw.SizedBox(height: 60),
+                          pw.Container(width: 150, child: pw.Divider(thickness: 1, color: PdfColors.black)),
+                          pw.SizedBox(height: 2),
+                          pw.Text('NIP. ....................................', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              pw.SizedBox(height: 20),
+
+              // SIGNATURES ROW 3: Kepala Sekolah
+              pw.Center(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  children: [
+                    pw.Text('Menyetujui,', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                    pw.SizedBox(height: 2),
+                    pw.Text('Kepala SMK Negeri 1 Driyorejo', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                    pw.SizedBox(height: 60),
+                    pw.Text('NUNUK ISDANTI, S.Pd., M.Pd.', style: pw.TextStyle(font: pw.Font.timesBold(), fontSize: 12)),
+                    pw.Container(width: 175, child: pw.Divider(thickness: 1, color: PdfColors.black)),
+                    pw.SizedBox(height: 2),
+                    pw.Text('NIP 197905242007012010', style: pw.TextStyle(font: pw.Font.times(), fontSize: 12)),
+                  ],
+                ),
               ),
             ];
           },
