@@ -104,15 +104,21 @@ class _DataSiswaScreenState extends State<DataSiswaScreen> {
                       'jurusan': siswa['jurusan'] ?? '',
                       'hobi': siswa['hobi'] ?? '-',
                       'citaCita': siswa['cita_cita'] ?? '-',
+                      'updatedAt': siswa['updated_at'] ?? siswa['created_at'] ?? '',
                     },
                   )
                   .toList();
 
-          // Sort by id descending (newest first)
+          // Sort by updatedAt descending (newest first)
           transformedData.sort((a, b) {
-            final aId = a['id'] ?? 0;
-            final bId = b['id'] ?? 0;
-            return bId.compareTo(aId);
+            final aTime = a['updatedAt']?.toString() ?? '';
+            final bTime = b['updatedAt']?.toString() ?? '';
+            if (aTime.isEmpty && bTime.isEmpty) {
+              final aId = a['id'] ?? 0;
+              final bId = b['id'] ?? 0;
+              return bId.compareTo(aId);
+            }
+            return bTime.compareTo(aTime);
           });
 
           setState(() {

@@ -87,15 +87,21 @@ class _DataPelanggaranScreenState extends State<DataPelanggaranScreen> {
                       'point': item['point'] ?? 0,
                       'hukuman': item['hukuman'] ?? '',
                       'isActive': item['is_active'] ?? true,
+                      'updatedAt': item['updated_at'] ?? item['created_at'] ?? '',
                     },
                   )
                   .toList();
 
-          // Sort by id descending (newest first)
+          // Sort by updatedAt descending (newest first)
           transformedData.sort((a, b) {
-            final aId = a['id'] ?? 0;
-            final bId = b['id'] ?? 0;
-            return bId.compareTo(aId);
+            final aTime = a['updatedAt']?.toString() ?? '';
+            final bTime = b['updatedAt']?.toString() ?? '';
+            if (aTime.isEmpty && bTime.isEmpty) {
+              final aId = a['id'] ?? 0;
+              final bId = b['id'] ?? 0;
+              return bId.compareTo(aId);
+            }
+            return bTime.compareTo(aTime);
           });
 
           setState(() {

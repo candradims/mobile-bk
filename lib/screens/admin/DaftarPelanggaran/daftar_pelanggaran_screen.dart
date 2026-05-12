@@ -107,7 +107,14 @@ class _DaftarPelanggaranScreenState extends State<DaftarPelanggaranScreen> {
                 'originalDate': item['tanggal']?.toString().split('T')[0] ?? '',
                 'keterangan': item['keterangan'] ?? '',
                 'hukuman': item['hukuman_diberikan'] ?? '-',
+                'updatedAt': item['updated_at'] ?? item['created_at'] ?? '',
               };
+            } else {
+              final itemTime = item['updated_at'] ?? item['created_at'] ?? '';
+              final groupTime = groupedBySiswa[siswaId]!['updatedAt'] as String;
+              if (itemTime.compareTo(groupTime) > 0) {
+                groupedBySiswa[siswaId]!['updatedAt'] = itemTime;
+              }
             }
 
             final point = item['pelanggaran']?['point'] ?? 0;
@@ -157,14 +164,20 @@ class _DaftarPelanggaranScreenState extends State<DaftarPelanggaranScreen> {
                   'keterangan': group['keterangan'],
                   'date': group['date'],
                   'originalDate': group['originalDate'],
+                  'updatedAt': group['updatedAt'],
                 };
               }).toList();
 
-          // Sort by date descending (newest first)
+          // Sort by updatedAt descending (newest first)
           transformedData.sort((a, b) {
-            final aDate = a['originalDate']?.toString() ?? '';
-            final bDate = b['originalDate']?.toString() ?? '';
-            return bDate.compareTo(aDate);
+            final aTime = a['updatedAt']?.toString() ?? '';
+            final bTime = b['updatedAt']?.toString() ?? '';
+            if (aTime.isEmpty && bTime.isEmpty) {
+              final aDate = a['originalDate']?.toString() ?? '';
+              final bDate = b['originalDate']?.toString() ?? '';
+              return bDate.compareTo(aDate);
+            }
+            return bTime.compareTo(aTime);
           });
 
           setState(() {

@@ -110,7 +110,14 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
                 'originalDate': item['tanggal']?.toString().split('T')[0] ?? '',
                 'suratPeringatan': item['surat_peringatan'],
                 'suratUndangan': item['surat_undangan'],
+                'updatedAt': item['updated_at'] ?? item['created_at'] ?? '',
               };
+            } else {
+              final itemTime = item['updated_at'] ?? item['created_at'] ?? '';
+              final groupTime = groupedBySiswa[siswaId]!['updatedAt'] as String;
+              if (itemTime.compareTo(groupTime) > 0) {
+                groupedBySiswa[siswaId]!['updatedAt'] = itemTime;
+              }
             }
 
             final point = item['pelanggaran']?['point'] ?? 0;
@@ -170,8 +177,21 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
                   'originalDate': group['originalDate'],
                   'suratPeringatan': group['suratPeringatan'],
                   'suratUndangan': group['suratUndangan'],
+                  'updatedAt': group['updatedAt'],
                 };
               }).toList();
+
+          // Sort by updatedAt descending (newest first)
+          transformedData.sort((a, b) {
+            final aTime = a['updatedAt']?.toString() ?? '';
+            final bTime = b['updatedAt']?.toString() ?? '';
+            if (aTime.isEmpty && bTime.isEmpty) {
+              final aDate = a['originalDate']?.toString() ?? '';
+              final bDate = b['originalDate']?.toString() ?? '';
+              return bDate.compareTo(aDate);
+            }
+            return bTime.compareTo(aTime);
+          });
 
           setState(() {
             _laporanData = transformedData;
