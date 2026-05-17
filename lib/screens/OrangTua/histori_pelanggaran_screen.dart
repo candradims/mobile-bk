@@ -20,7 +20,6 @@ class HistoriPelanggaranScreen extends StatefulWidget {
 class _HistoriPelanggaranScreenState extends State<HistoriPelanggaranScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchTerm = '';
-  DateTime? _filterStart;
   String _filterJenis = '';
   List<String> _jenisOptions = [];
   int _currentPage = 1;
@@ -214,7 +213,6 @@ class _HistoriPelanggaranScreenState extends State<HistoriPelanggaranScreen> {
     setState(() {
       _searchController.clear();
       _searchTerm = '';
-      _filterStart = null;
       _filterJenis = '';
       _currentPage = 1;
     });
@@ -239,22 +237,12 @@ class _HistoriPelanggaranScreenState extends State<HistoriPelanggaranScreen> {
                     false),
           );
 
-      bool matchesStart = true;
-      if (_filterStart != null && item['originalDate'] != null) {
-        final itemDate = DateTime.tryParse(item['originalDate']);
-        if (itemDate != null) {
-          matchesStart =
-              itemDate.isAfter(_filterStart!) ||
-              itemDate.isAtSameMomentAs(_filterStart!);
-        }
-      }
-
       // Filter by jenis pelanggaran
       final matchesJenis =
           _filterJenis.isEmpty ||
           pelanggaranList.any((p) => p['jenisPelanggaran'] == _filterJenis);
 
-      return matchesSearch && matchesStart && matchesJenis;
+      return matchesSearch && matchesJenis;
     }).toList();
   }
 
@@ -269,34 +257,7 @@ class _HistoriPelanggaranScreenState extends State<HistoriPelanggaranScreen> {
     return _filteredData.skip(startIndex).take(_itemsPerPage).toList();
   }
 
-  Future<void> _selectDate(BuildContext context, bool isStart) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _filterStart ?? DateTime.now(),
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.secondary,
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: AppColors.primary,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
 
-    if (picked != null) {
-      setState(() {
-        _filterStart = picked;
-        _currentPage = 1;
-      });
-    }
-  }
 
   Widget _buildJenisDropdown() {
     return Container(
@@ -563,20 +524,9 @@ class _HistoriPelanggaranScreenState extends State<HistoriPelanggaranScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Date filters and refresh button
+          // Jenis filter and refresh button
           Row(
             children: [
-              Expanded(
-                child: _buildDateButton(
-                  onTap: () => _selectDate(context, true),
-                  text:
-                      _filterStart != null
-                          ? '${_filterStart!.day}/${_filterStart!.month}/${_filterStart!.year}'
-                          : 'Dari Tanggal',
-                  hasValue: _filterStart != null,
-                ),
-              ),
-              const SizedBox(width: 8),
               Expanded(child: _buildJenisDropdown()),
               const SizedBox(width: 8),
               GestureDetector(
@@ -610,50 +560,7 @@ class _HistoriPelanggaranScreenState extends State<HistoriPelanggaranScreen> {
     );
   }
 
-  Widget _buildDateButton({
-    required VoidCallback onTap,
-    required String text,
-    required bool hasValue,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color:
-              hasValue
-                  ? AppColors.secondary.withValues(alpha: 0.1)
-                  : const Color(0xFFf8fafc),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: hasValue ? AppColors.secondary : const Color(0xFFe2e8f0),
-            width: 2,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.calendar_today,
-              size: 16,
-              color: hasValue ? AppColors.secondary : Colors.grey[400],
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(
-                  color: hasValue ? AppColors.secondary : Colors.grey[500],
-                  fontSize: 12,
-                  fontWeight: hasValue ? FontWeight.w600 : FontWeight.w500,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+
 
   Widget _buildContentList() {
     if (_currentPageData.isEmpty) {
