@@ -166,16 +166,24 @@ class _LaporanBimbinganScreenState extends State<LaporanBimbinganScreen> {
           _searchTerm.isEmpty ||
           item['nis'].toLowerCase().contains(_searchTerm.toLowerCase());
 
-      // Filter by date
+      // Filter by date (exact date match)
       bool matchesDate = true;
       if (_filterStartDate != null) {
         final itemDateStr = item['originalTanggal'] as String;
         if (itemDateStr.isNotEmpty) {
           try {
             final itemDate = DateTime.parse(itemDateStr);
-            matchesDate =
-                itemDate.isAfter(_filterStartDate!) ||
-                itemDate.isAtSameMomentAs(_filterStartDate!);
+            final filterDate = DateTime(
+              _filterStartDate!.year,
+              _filterStartDate!.month,
+              _filterStartDate!.day,
+            );
+            final itemDateOnly = DateTime(
+              itemDate.year,
+              itemDate.month,
+              itemDate.day,
+            );
+            matchesDate = itemDateOnly.isAtSameMomentAs(filterDate);
           } catch (e) {
             matchesDate = true;
           }
