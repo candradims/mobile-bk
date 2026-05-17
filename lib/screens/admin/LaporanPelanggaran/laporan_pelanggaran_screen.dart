@@ -936,12 +936,32 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
-                            'NIS: ${laporan['nis']}',
-                            style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 12,
-                            ),
+                          Row(
+                            children: [
+                              Text(
+                                'NIS: ${laporan['nis']}',
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 12,
+                                ),
+                              ),
+                              if ((laporan['date'] ?? '').toString().isNotEmpty) ...[
+                                Text(
+                                  '  •  ',
+                                  style: TextStyle(
+                                    color: Colors.grey[400],
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                Text(
+                                  laporan['date'].toString(),
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ],
                       ),
