@@ -477,7 +477,7 @@ class _LaporanBimbinganScreenState extends State<LaporanBimbinganScreen> {
               // Start Date
               Expanded(
                 child: _buildDateFilterButton(
-                  'Dari',
+                  'Tanggal',
                   _filterStartDate,
                   _selectStartDate,
                 ),
