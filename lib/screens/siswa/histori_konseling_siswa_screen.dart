@@ -487,7 +487,7 @@ class _HistoriKonselingSiswaScreenState
                   text:
                       _filterStart != null
                           ? '${_filterStart!.day}/${_filterStart!.month}/${_filterStart!.year}'
-                          : 'Dari Tanggal',
+                          : 'Tanggal',
                   hasValue: _filterStart != null,
                 ),
               ),

@@ -18,6 +18,7 @@ class _DataPelanggaranScreenState extends State<DataPelanggaranScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchTerm = '';
   String _filterSanksi = '';
+  DateTime? _filterTanggal;
   int _currentPage = 1;
   final int _itemsPerPage = 10;
   bool _isLoading = true;
@@ -120,6 +121,7 @@ class _DataPelanggaranScreenState extends State<DataPelanggaranScreen> {
     setState(() {
       _searchTerm = '';
       _filterSanksi = '';
+      _filterTanggal = null;
       _searchController.clear();
       _currentPage = 1;
     });
@@ -141,8 +143,109 @@ class _DataPelanggaranScreenState extends State<DataPelanggaranScreen> {
           _filterSanksi.isEmpty ||
           item['hukuman'].toLowerCase() == _filterSanksi.toLowerCase();
 
-      return matchesSearch && matchesSanksi;
+      // Filter by date (exact match)
+      bool matchesDate = true;
+      if (_filterTanggal != null) {
+        final itemDateStr = item['originalTanggal'] as String?;
+        if (itemDateStr != null && itemDateStr.isNotEmpty) {
+          try {
+            final itemDate = DateTime.parse(itemDateStr);
+            final filterDate = DateTime(
+              _filterTanggal!.year,
+              _filterTanggal!.month,
+              _filterTanggal!.day,
+            );
+            final itemDateOnly = DateTime(
+              itemDate.year,
+              itemDate.month,
+              itemDate.day,
+            );
+            matchesDate = itemDateOnly.isAtSameMomentAs(filterDate);
+          } catch (e) {
+            matchesDate = true;
+          }
+        }
+      }
+
+      return matchesSearch && matchesSanksi && matchesDate;
     }).toList();
+  }
+
+  Future<void> _selectTanggal(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _filterTanggal ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppColors.secondary,
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: AppColors.primary,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        _filterTanggal = picked;
+        _currentPage = 1;
+      });
+    }
+  }
+
+  Widget _buildDateFilterButton() {
+    return GestureDetector(
+      onTap: () => _selectTanggal(context),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFf8fafc),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFe2e8f0)),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.calendar_today,
+              color: AppColors.secondary,
+              size: 18,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _filterTanggal != null
+                    ? '${_filterTanggal!.day.toString().padLeft(2, '0')}-${_filterTanggal!.month.toString().padLeft(2, '0')}-${_filterTanggal!.year}'
+                    : 'Tanggal',
+                style: TextStyle(
+                  color: _filterTanggal != null
+                      ? AppColors.primary
+                      : Colors.grey[500],
+                  fontSize: 13,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (_filterTanggal != null)
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _filterTanggal = null;
+                    _currentPage = 1;
+                  });
+                },
+                child: Icon(Icons.close, size: 16, color: Colors.grey[400]),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   List<Map<String, dynamic>> get _paginatedPelanggaran {
@@ -509,6 +612,12 @@ class _DataPelanggaranScreenState extends State<DataPelanggaranScreen> {
                     ),
                   ),
                 ),
+              ),
+              const SizedBox(width: 8),
+
+              // Filter Tanggal (Sebelah Kanan Filter Sanksi)
+              Expanded(
+                child: _buildDateFilterButton(),
               ),
               const SizedBox(width: 12),
 

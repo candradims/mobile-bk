@@ -492,7 +492,7 @@ class _HistoriKonselingScreenState extends State<HistoriKonselingScreen> {
                   text:
                       _filterStart != null
                           ? '${_filterStart!.day}/${_filterStart!.month}/${_filterStart!.year}'
-                          : 'Dari Tanggal',
+                          : 'Tanggal',
                   hasValue: _filterStart != null,
                 ),
               ),
