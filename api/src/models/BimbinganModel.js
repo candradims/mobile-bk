@@ -1,4 +1,4 @@
-import { db } from "../config/database.js";
+import { db, supabase } from "../config/database.js";
 
 export class BimbinganModel {
   static async getAllBimbingan() {
@@ -33,9 +33,10 @@ export class BimbinganModel {
   }
 
   static async getBimbinganById(id) {
-    const { data, error } = await db.selectColumns(
-      "bimbingan",
-      `
+    const { data, error } = await supabase
+      .from("bimbingan")
+      .select(
+        `
         id_bimbingan,
         siswa_id,
         tanggal,
@@ -54,20 +55,22 @@ export class BimbinganModel {
           jurusan
         )
       `,
-      { id_bimbingan: id },
-    );
+      )
+      .eq("id_bimbingan", id)
+      .maybeSingle();
 
     if (error) {
       throw new Error(`Failed to get bimbingan: ${error.message}`);
     }
 
-    return data && data.length > 0 ? data[0] : null;
+    return data;
   }
 
   static async getBimbinganBySiswaId(siswaId) {
-    const { data, error } = await db.selectColumns(
-      "bimbingan",
-      `
+    const { data, error } = await supabase
+      .from("bimbingan")
+      .select(
+        `
         id_bimbingan,
         siswa_id,
         tanggal,
@@ -86,8 +89,9 @@ export class BimbinganModel {
           jurusan
         )
       `,
-      { siswa_id: siswaId },
-    );
+      )
+      .eq("siswa_id", siswaId)
+      .order("created_at", { ascending: false });
 
     if (error) {
       throw new Error(`Failed to get bimbingan by siswa: ${error.message}`);
@@ -97,9 +101,10 @@ export class BimbinganModel {
   }
 
   static async getBimbinganByJenis(jenis) {
-    const { data, error } = await db.selectColumns(
-      "bimbingan",
-      `
+    const { data, error } = await supabase
+      .from("bimbingan")
+      .select(
+        `
         id_bimbingan,
         siswa_id,
         tanggal,
@@ -118,8 +123,8 @@ export class BimbinganModel {
           jurusan
         )
       `,
-      { jenis: jenis },
-    );
+      )
+      .eq("jenis", jenis);
 
     if (error) {
       throw new Error(`Failed to get bimbingan by jenis: ${error.message}`);
@@ -129,9 +134,10 @@ export class BimbinganModel {
   }
 
   static async getBimbinganByKonselorId(konselorId) {
-    const { data, error } = await db.selectColumns(
-      "bimbingan",
-      `
+    const { data, error } = await supabase
+      .from("bimbingan")
+      .select(
+        `
         id_bimbingan,
         siswa_id,
         tanggal,
@@ -150,8 +156,8 @@ export class BimbinganModel {
           jurusan
         )
       `,
-      { konselor_id: konselorId },
-    );
+      )
+      .eq("konselor_id", konselorId);
 
     if (error) {
       throw new Error(`Failed to get bimbingan by konselor: ${error.message}`);
@@ -222,24 +228,25 @@ export class BimbinganModel {
 
   // Get siswa by NIS untuk lookup
   static async getSiswaByNis(nis) {
-    const { data, error } = await db.selectColumns(
-      "siswa",
-      "id_siswa, nis, nama_siswa",
-      { nis: nis },
-    );
+    const { data, error } = await supabase
+      .from("siswa")
+      .select("id_siswa, nis, nama_siswa")
+      .eq("nis", nis)
+      .maybeSingle();
 
     if (error) {
       throw new Error(`Failed to get siswa: ${error.message}`);
     }
 
-    return data && data.length > 0 ? data[0] : null;
+    return data;
   }
 
   // Get orang tua by siswa_id untuk notifikasi
   static async getOrangTuaBySiswaId(siswaId) {
-    const { data, error } = await db.selectColumns(
-      "orang_tua",
-      `
+    const { data, error } = await supabase
+      .from("orang_tua")
+      .select(
+        `
         id_orangtua,
         siswa_id,
         pengguna_id,
@@ -249,21 +256,23 @@ export class BimbinganModel {
           email
         )
       `,
-      { siswa_id: siswaId },
-    );
+      )
+      .eq("siswa_id", siswaId)
+      .maybeSingle();
 
     if (error) {
       throw new Error(`Failed to get orang tua: ${error.message}`);
     }
 
-    return data && data.length > 0 ? data[0] : null;
+    return data;
   }
 
   // Get pengguna siswa untuk notifikasi
   static async getPenggunaSiswaById(siswaId) {
-    const { data, error } = await db.selectColumns(
-      "siswa",
-      `
+    const { data, error } = await supabase
+      .from("siswa")
+      .select(
+        `
         id_siswa,
         nis,
         nama_siswa,
@@ -274,13 +283,14 @@ export class BimbinganModel {
           email
         )
       `,
-      { id_siswa: siswaId },
-    );
+      )
+      .eq("id_siswa", siswaId)
+      .maybeSingle();
 
     if (error) {
       throw new Error(`Failed to get pengguna siswa: ${error.message}`);
     }
 
-    return data && data.length > 0 ? data[0] : null;
+    return data;
   }
 }

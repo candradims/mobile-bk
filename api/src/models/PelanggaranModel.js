@@ -1,53 +1,58 @@
-import { db } from "../config/database.js";
+import { db, supabase } from "../config/database.js";
 
 const PelanggaranModel = {
   // Get all pelanggaran
   async getAllPelanggaran() {
-    const result = await db
-      .selectColumns("pelanggaran", "*")
+    const { data, error } = await supabase
+      .from("pelanggaran")
+      .select("*")
       .order("created_at", { ascending: false });
 
-    return result;
+    return { data, error };
   },
 
   // Get pelanggaran by ID
   async getPelanggaranById(id) {
-    const result = await db
-      .selectColumns("pelanggaran", "*")
+    const { data, error } = await supabase
+      .from("pelanggaran")
+      .select("*")
       .eq("id_pelanggaran", id)
       .maybeSingle();
 
-    return result;
+    return { data, error };
   },
 
   // Get pelanggaran by kode
   async getPelanggaranByKode(kode) {
-    const result = await db
-      .selectColumns("pelanggaran", "*")
+    const { data, error } = await supabase
+      .from("pelanggaran")
+      .select("*")
       .eq("kode_pelanggaran", kode)
       .maybeSingle();
 
-    return result;
+    return { data, error };
   },
 
   // Get pelanggaran by jenis
   async getPelanggaranByJenis(jenis) {
-    const result = await db
-      .selectColumns("pelanggaran", "*")
+    const { data, error } = await supabase
+      .from("pelanggaran")
+      .select("*")
       .ilike("jenis_pelanggaran", `%${jenis}%`)
       .order("created_at", { ascending: false });
 
-    return result;
+    return { data, error };
   },
 
   // Get active pelanggaran only
   async getActivePelanggaran() {
-    const result = await db
-      .selectColumns("pelanggaran", "*")
+    const { data, error } = await supabase
+      .from("pelanggaran")
+      .select("*")
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 
-    return result;
+    return { data, error };
   },
 
   // Create pelanggaran
@@ -95,16 +100,17 @@ const PelanggaranModel = {
 
   // Check if kode already exists (for validation)
   async checkKodeExists(kode, excludeId = null) {
-    let query = db
-      .selectColumns("pelanggaran", "id_pelanggaran")
+    let query = supabase
+      .from("pelanggaran")
+      .select("id_pelanggaran")
       .eq("kode_pelanggaran", kode);
 
     if (excludeId) {
       query = query.neq("id_pelanggaran", excludeId);
     }
 
-    const result = await query.maybeSingle();
-    return result;
+    const { data, error } = await query.maybeSingle();
+    return { data, error };
   },
 };
 

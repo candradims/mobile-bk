@@ -1,11 +1,11 @@
-import { db } from "../config/database.js";
+import { db, supabase } from "../config/database.js";
 
 const OrangTuaModel = {
   // Get all orang tua with siswa data
   async getAllOrangTua() {
-    const result = await db
-      .selectColumns(
-        "orang_tua",
+    const { data, error } = await supabase
+      .from("orang_tua")
+      .select(
         `
         *,
         siswa:siswa_id (
@@ -13,18 +13,18 @@ const OrangTuaModel = {
           nama_siswa,
           jurusan
         )
-      `
+      `,
       )
       .order("created_at", { ascending: false });
 
-    return result;
+    return { data, error };
   },
 
   // Get orang tua by ID
   async getOrangTuaById(id) {
-    const result = await db
-      .selectColumns(
-        "orang_tua",
+    const { data, error } = await supabase
+      .from("orang_tua")
+      .select(
         `
         *,
         siswa:siswa_id (
@@ -32,19 +32,19 @@ const OrangTuaModel = {
           nama_siswa,
           jurusan
         )
-      `
+      `,
       )
       .eq("id_orangtua", id)
       .maybeSingle();
 
-    return result;
+    return { data, error };
   },
 
   // Get orang tua by siswa_id
   async getOrangTuaBySiswaId(siswaId) {
-    const result = await db
-      .selectColumns(
-        "orang_tua",
+    const { data, error } = await supabase
+      .from("orang_tua")
+      .select(
         `
         *,
         siswa:siswa_id (
@@ -52,12 +52,12 @@ const OrangTuaModel = {
           nama_siswa,
           jurusan
         )
-      `
+      `,
       )
       .eq("siswa_id", siswaId)
       .maybeSingle();
 
-    return result;
+    return { data, error };
   },
 
   // Create orang tua
@@ -125,8 +125,9 @@ const OrangTuaModel = {
 
   // Check if siswa already has orang tua
   async checkSiswaHasOrangTua(siswaId, excludeId = null) {
-    let query = db
-      .selectColumns("orang_tua", "id_orangtua")
+    let query = supabase
+      .from("orang_tua")
+      .select("id_orangtua")
       .eq("siswa_id", siswaId);
 
     if (excludeId) {
@@ -139,9 +140,9 @@ const OrangTuaModel = {
 
   // Get orang tua by pengguna_id (for logged-in orang tua user)
   async getOrangTuaByPenggunaId(penggunaId) {
-    const result = await db
-      .selectColumns(
-        "orang_tua",
+    const { data, error } = await supabase
+      .from("orang_tua")
+      .select(
         `
         *,
         siswa:siswa_id (
@@ -150,20 +151,20 @@ const OrangTuaModel = {
           nama_siswa,
           jurusan
         )
-      `
+      `,
       )
       .eq("pengguna_id", penggunaId)
       .maybeSingle();
 
-    return result;
+    return { data, error };
   },
 
   // Get orang tua by nama ayah atau ibu (for fallback search)
   async getOrangTuaByNama(nama) {
     // First try nama_ayah
-    let result = await db
-      .selectColumns(
-        "orang_tua",
+    let { data, error } = await supabase
+      .from("orang_tua")
+      .select(
         `
         *,
         siswa:siswa_id (
@@ -172,16 +173,16 @@ const OrangTuaModel = {
           nama_siswa,
           jurusan
         )
-      `
+      `,
       )
       .ilike("nama_ayah", `%${nama}%`)
       .maybeSingle();
 
     // If not found, try nama_ibu
-    if (!result.data) {
-      result = await db
-        .selectColumns(
-          "orang_tua",
+    if (!data) {
+      const result2 = await supabase
+        .from("orang_tua")
+        .select(
           `
           *,
           siswa:siswa_id (
@@ -190,13 +191,15 @@ const OrangTuaModel = {
             nama_siswa,
             jurusan
           )
-        `
+        `,
         )
         .ilike("nama_ibu", `%${nama}%`)
         .maybeSingle();
+      data = result2.data;
+      error = result2.error;
     }
 
-    return result;
+    return { data, error };
   },
 };
 

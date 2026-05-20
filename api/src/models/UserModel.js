@@ -1,12 +1,12 @@
-import { db } from "../config/database.js";
+import { db, supabase } from "../config/database.js";
 
 export class UserModel {
   // Get user by email
   static async getUserByEmail(email) {
     try {
-      const { data, error } = await db
-        .selectColumns(
-          "pengguna",
+      const { data, error } = await supabase
+        .from("pengguna")
+        .select(
           "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at",
         )
         .eq("email", email)
@@ -23,9 +23,9 @@ export class UserModel {
   // Get user by ID
   static async getUserById(id) {
     try {
-      const { data, error } = await db
-        .selectColumns(
-          "pengguna",
+      const { data, error } = await supabase
+        .from("pengguna")
+        .select(
           "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at",
         )
         .eq("id_pengguna", id)
@@ -162,9 +162,9 @@ export class UserModel {
   // Get users by role
   static async getUsersByRole(role) {
     try {
-      const { data, error } = await db
-        .selectColumns(
-          "pengguna",
+      const { data, error } = await supabase
+        .from("pengguna")
+        .select(
           "id_pengguna, nama, email, role, tanggal_daftar, is_active, notifikasi_last_read, created_at, updated_at",
         )
         .eq("role", role);
@@ -180,9 +180,9 @@ export class UserModel {
   // Get user by nama and role
   static async getUserByNamaAndRole(nama, role) {
     try {
-      const { data, error } = await db
-        .selectColumns(
-          "pengguna",
+      const { data, error } = await supabase
+        .from("pengguna")
+        .select(
           "id_pengguna, nama, email, role, tanggal_daftar, is_active, notifikasi_last_read, created_at, updated_at",
         )
         .eq("nama", nama)

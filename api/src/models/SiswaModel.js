@@ -1,4 +1,4 @@
-import { db } from "../config/database.js";
+import { db, supabase } from "../config/database.js";
 
 export class SiswaModel {
   // Get all siswa
@@ -6,7 +6,7 @@ export class SiswaModel {
     try {
       const { data, error } = await db.selectColumns(
         "siswa",
-        "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at"
+        "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
       );
 
       if (error) throw error;
@@ -22,10 +22,10 @@ export class SiswaModel {
   // Get siswa by ID
   static async getSiswaById(id) {
     try {
-      const { data, error } = await db
-        .selectColumns(
-          "siswa",
-          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at"
+      const { data, error } = await supabase
+        .from("siswa")
+        .select(
+          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
         )
         .eq("id_siswa", id)
         .maybeSingle();
@@ -43,10 +43,10 @@ export class SiswaModel {
   // Get siswa by NIS
   static async getSiswaByNIS(nis) {
     try {
-      const { data, error } = await db
-        .selectColumns(
-          "siswa",
-          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at"
+      const { data, error } = await supabase
+        .from("siswa")
+        .select(
+          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
         )
         .eq("nis", nis)
         .maybeSingle();
@@ -64,10 +64,10 @@ export class SiswaModel {
   // Get siswa by jurusan
   static async getSiswaByJurusan(jurusan) {
     try {
-      const { data, error } = await db
-        .selectColumns(
-          "siswa",
-          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at"
+      const { data, error } = await supabase
+        .from("siswa")
+        .select(
+          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
         )
         .eq("jurusan", jurusan);
 
@@ -154,10 +154,10 @@ export class SiswaModel {
   // Get siswa by pengguna_id (for logged-in siswa user)
   static async getSiswaByPenggunaId(penggunaId) {
     try {
-      const { data, error } = await db
-        .selectColumns(
-          "siswa",
-          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at"
+      const { data, error } = await supabase
+        .from("siswa")
+        .select(
+          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
         )
         .eq("pengguna_id", penggunaId)
         .maybeSingle();
@@ -175,10 +175,10 @@ export class SiswaModel {
   // Get siswa by nama (for fallback search)
   static async getSiswaByNama(nama) {
     try {
-      const { data, error } = await db
-        .selectColumns(
-          "siswa",
-          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at"
+      const { data, error } = await supabase
+        .from("siswa")
+        .select(
+          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
         )
         .ilike("nama_siswa", `%${nama}%`)
         .maybeSingle();
@@ -242,7 +242,7 @@ export class SiswaModel {
       }
 
       console.log(
-        `✅ Delete siswa by jurusan ${jurusan} successful: ${siswaIds.length} records`
+        `✅ Delete siswa by jurusan ${jurusan} successful: ${siswaIds.length} records`,
       );
       return {
         deletedCount: siswaIds.length,
