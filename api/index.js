@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import compression from "compression";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -27,11 +28,30 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(compression()); // Kompresi response (gzip) — mengurangi ukuran transfer 70-80%
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // Rate Limiting - perlindungan global dari abuse & traffic spike
 app.use(globalLimiter);
+
+// Request timeout middleware — 30 detik per request
+app.use((req, res, next) => {
+  const timeout = setTimeout(() => {
+    if (!res.headersSent) {
+      console.error(`⏰ Request timeout: ${req.method} ${req.path}`);
+      res.status(408).json({
+        success: false,
+        message: "Request timeout. Server terlalu lama memproses permintaan.",
+      });
+    }
+  }, 30000);
+
+  // Bersihkan timeout saat response selesai
+  res.on("finish", () => clearTimeout(timeout));
+  res.on("close", () => clearTimeout(timeout));
+  next();
+});
 
 // Serve static files for uploads
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
