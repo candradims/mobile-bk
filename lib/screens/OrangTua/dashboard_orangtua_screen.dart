@@ -83,19 +83,26 @@ class _DashboardOrangTuaScreenState extends State<DashboardOrangTuaScreen> {
         headers: headers,
       );
 
-      if (orangTuaRes.statusCode != 200) {
-        throw Exception('Gagal mengambil data orang tua');
+      dynamic orangTuaData;
+      dynamic siswaData;
+      int? siswaId;
+
+      if (orangTuaRes.statusCode == 200) {
+        final orangTuaResult = json.decode(orangTuaRes.body);
+        orangTuaData = orangTuaResult['data'];
+        siswaData = orangTuaData?['siswa'];
       }
 
-      final orangTuaResult = json.decode(orangTuaRes.body);
-      final orangTuaData = orangTuaResult['data'];
-      final siswaData = orangTuaData?['siswa'];
-
-      if (siswaData == null) {
-        debugPrint('Siswa data tidak ditemukan');
-        setState(() => _isLoading = false);
+      if (orangTuaData == null || siswaData == null) {
+        debugPrint('Data orang tua/anak tidak ditemukan - menampilkan dashboard kosong');
+        setState(() {
+          _noPelanggaran = true;
+          _isLoading = false;
+        });
         return;
       }
+
+      siswaId = siswaData['id_siswa'];
 
       setState(() {
         _childData = {
@@ -106,7 +113,11 @@ class _DashboardOrangTuaScreenState extends State<DashboardOrangTuaScreen> {
         };
       });
 
-      final siswaId = siswaData['id_siswa'];
+      if (siswaId == null) {
+        debugPrint('Siswa ID tidak ditemukan');
+        setState(() => _isLoading = false);
+        return;
+      }
 
       // Fetch pelanggaran
       final pelanggaranRes = await http.get(

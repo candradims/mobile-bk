@@ -32,7 +32,6 @@ class _EditDataPelanggaranModalState extends State<EditDataPelanggaranModal> {
     'surat peringatan 1',
     'surat peringatan 2',
     'surat peringatan 3',
-    'drop out',
   ];
 
   @override

@@ -40,7 +40,7 @@ const upload = multer({
 });
 
 // Public routes (atau bisa dijadikan protected sesuai kebutuhan)
-router.get("/", PenggunaController.getAllUsers);
+router.get("/", authenticate, PenggunaController.getAllUsers);
 
 // Import data from Excel file - MUST be before /:id routes
 router.post(
@@ -53,8 +53,8 @@ router.post(
 );
 
 // Routes with dynamic params
-router.get("/role/:role", PenggunaController.getUsersByRole);
-router.get("/:id", PenggunaController.getUserById);
+router.get("/role/:role", authenticate, PenggunaController.getUsersByRole);
+router.get("/:id", authenticate, PenggunaController.getUserById);
 
 // Update notifikasi last read (accessible by the user themselves)
 router.put(

@@ -82,18 +82,24 @@ class _DashboardSiswaScreenState extends State<DashboardSiswaScreen> {
         headers: headers,
       );
 
-      if (siswaRes.statusCode != 200) {
-        throw Exception('Gagal mengambil data siswa');
-      }
+      dynamic siswaData;
+      int? siswaId;
 
-      final siswaResult = json.decode(siswaRes.body);
-      final siswaData = siswaResult['data'];
+      if (siswaRes.statusCode == 200) {
+        final siswaResult = json.decode(siswaRes.body);
+        siswaData = siswaResult['data'];
+      }
 
       if (siswaData == null) {
-        debugPrint('Siswa data tidak ditemukan');
-        setState(() => _isLoading = false);
+        debugPrint('Siswa data tidak ditemukan - menampilkan dashboard kosong');
+        setState(() {
+          _noPelanggaran = true;
+          _isLoading = false;
+        });
         return;
       }
+
+      siswaId = siswaData['id_siswa'];
 
       setState(() {
         _studentData = {
@@ -104,7 +110,11 @@ class _DashboardSiswaScreenState extends State<DashboardSiswaScreen> {
         };
       });
 
-      final siswaId = siswaData['id_siswa'];
+      if (siswaId == null) {
+        debugPrint('Siswa ID tidak ditemukan');
+        setState(() => _isLoading = false);
+        return;
+      }
 
       // Fetch pelanggaran
       final pelanggaranRes = await http.get(

@@ -85,12 +85,11 @@ class _HistoriPelanggaranSiswaScreenState
         headers: headers,
       );
 
-      if (siswaRes.statusCode != 200) {
-        throw Exception('Gagal mengambil data siswa');
+      dynamic siswaData;
+      if (siswaRes.statusCode == 200) {
+        final siswaResult = json.decode(siswaRes.body);
+        siswaData = siswaResult['data'];
       }
-
-      final siswaResult = json.decode(siswaRes.body);
-      final siswaData = siswaResult['data'];
 
       if (siswaData == null) {
         debugPrint('Siswa data tidak ditemukan');
@@ -99,6 +98,11 @@ class _HistoriPelanggaranSiswaScreenState
       }
 
       final siswaId = siswaData['id_siswa'];
+      if (siswaId == null) {
+        debugPrint('Siswa ID tidak ditemukan');
+        setState(() => _isLoading = false);
+        return;
+      }
 
       // Fetch pelanggaran
       final pelanggaranRes = await http.get(
@@ -107,7 +111,9 @@ class _HistoriPelanggaranSiswaScreenState
       );
 
       if (pelanggaranRes.statusCode != 200) {
-        throw Exception('Gagal mengambil data pelanggaran');
+        debugPrint('Gagal mengambil data pelanggaran');
+        setState(() => _isLoading = false);
+        return;
       }
 
       final pelanggaranResult = json.decode(pelanggaranRes.body);

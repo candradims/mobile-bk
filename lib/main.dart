@@ -8,6 +8,16 @@ import 'services/notification_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Capture Flutter framework errors with full stack trace
+  FlutterError.onError = (FlutterErrorDetails details) {
+    debugPrint('=== FLUTTER ERROR ===');
+    debugPrint('Exception: ${details.exception}');
+    debugPrint('Stack: ${details.stack}');
+    debugPrint('Library: ${details.library}');
+    debugPrint('Context: ${details.context}');
+    debugPrint('=== END FLUTTER ERROR ===');
+  };
+
   // Initialize notification service
   await NotificationService().initialize();
 

@@ -27,8 +27,8 @@ class DetailScreen extends StatelessWidget {
   }
 
   String _getInitials(String name) {
-    if (name.isEmpty) return '?';
-    final names = name.split(' ');
+    if (name.trim().isEmpty) return '?';
+    final names = name.trim().split(RegExp(r'\s+'));
     if (names.length == 1) return names[0][0].toUpperCase();
     return names[0][0].toUpperCase();
   }

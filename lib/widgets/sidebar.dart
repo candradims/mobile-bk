@@ -178,10 +178,11 @@ class _SidebarState extends State<Sidebar> {
   bool _isActive(String path) => _currentPath == path;
 
   void _navigateToPath(String path) {
+    if (_currentPath == path) return; // Prevent unnecessary re-navigation to the same path
     setState(() {
       _currentPath = path;
     });
-    Navigator.pushNamed(context, path);
+    Navigator.pushReplacementNamed(context, path);
   }
 
   void _showLogoutDialog() {
@@ -288,6 +289,7 @@ class _SidebarState extends State<Sidebar> {
                       child: ElevatedButton(
                         onPressed: () {
                           Navigator.pop(context);
+                          Sidebar.sharedScrollOffset = 0.0;
                           ChatPollingService().reset();
                           widget.onLogout?.call();
                           Navigator.pushReplacementNamed(

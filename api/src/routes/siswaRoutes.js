@@ -24,15 +24,19 @@ const upload = multer({
 });
 
 // Public routes (bisa diakses siapa saja yang sudah login)
-router.get("/", SiswaController.getAllSiswa);
-router.get("/jurusan-list", SiswaController.getDistinctJurusan);
-router.get("/jurusan/:jurusan", SiswaController.getSiswaByJurusan);
+router.get("/", authenticate, SiswaController.getAllSiswa);
+router.get("/jurusan-list", authenticate, SiswaController.getDistinctJurusan);
+router.get(
+  "/jurusan/:jurusan",
+  authenticate,
+  SiswaController.getSiswaByJurusan,
+);
 router.get(
   "/pengguna/:penggunaId",
   authenticate,
   SiswaController.getSiswaByPenggunaId,
 );
-router.get("/:id", SiswaController.getSiswaById);
+router.get("/:id", authenticate, SiswaController.getSiswaById);
 
 // Protected routes (hanya admin yang bisa akses)
 router.post("/", authenticate, adminOnly, SiswaController.createSiswa);

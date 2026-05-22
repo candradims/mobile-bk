@@ -4,6 +4,7 @@ import '../providers/auth_provider.dart';
 import '../utils/app_colors.dart';
 import '../routes/app_routes.dart';
 import '../services/chat_polling_service.dart';
+import '../widgets/sidebar.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -171,6 +172,10 @@ class _LoginScreenState extends State<LoginScreen>
           default:
             dashboardRoute = AppRoutes.login;
         }
+        
+        // Reset sidebar scroll position to start (Dashboard) upon login
+        Sidebar.sharedScrollOffset = 0.0;
+        
         Navigator.pushReplacementNamed(context, dashboardRoute);
       }
     });

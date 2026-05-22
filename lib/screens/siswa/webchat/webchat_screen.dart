@@ -246,10 +246,10 @@ class _WebchatScreenState extends State<WebchatScreen> {
   }
 
   String _getInitials(String name) {
-    if (name.isEmpty) return '?';
-    final names = name.split(' ');
+    if (name.trim().isEmpty) return 'U';
+    final names = name.trim().split(RegExp(r'\s+'));
     if (names.length == 1) return names[0][0].toUpperCase();
-    return '${names[0][0]}${names[names.length - 1][0]}'.toUpperCase();
+    return '${names.first[0]}${names.last[0]}'.toUpperCase();
   }
 
   void _openChat(Map<String, dynamic> admin) {

@@ -53,10 +53,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   String _getInitials(String? name) {
-    if (name == null || name.isEmpty) return 'U';
-    final names = name.split(' ');
-    if (names.length == 1) return names[0][0].toUpperCase();
-    return '${names[0][0]}${names[names.length - 1][0]}'.toUpperCase();
+    if (name == null || name.trim().isEmpty) return '?';
+    final names = name.trim().split(RegExp(r'\s+'));
+    if (names.length == 1) return names.first[0].toUpperCase();
+    return '${names.first[0]}${names.last[0]}'.toUpperCase();
   }
 
   String _formatDate(String? dateString) {

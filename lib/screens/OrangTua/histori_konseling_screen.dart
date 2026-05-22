@@ -77,13 +77,15 @@ class _HistoriKonselingScreenState extends State<HistoriKonselingScreen> {
         headers: headers,
       );
 
-      if (orangTuaRes.statusCode != 200) {
-        throw Exception('Gagal mengambil data orang tua');
-      }
+      dynamic orangTuaData;
+      int? siswaId;
+      dynamic siswaInfo;
 
-      final orangTuaData = json.decode(orangTuaRes.body);
-      final siswaId = orangTuaData['data']?['siswa_id'];
-      final siswaInfo = orangTuaData['data']?['siswa'];
+      if (orangTuaRes.statusCode == 200) {
+        orangTuaData = json.decode(orangTuaRes.body);
+        siswaId = orangTuaData['data']?['siswa_id'];
+        siswaInfo = orangTuaData['data']?['siswa'];
+      }
 
       if (siswaId == null) {
         debugPrint('Siswa ID tidak ditemukan');
@@ -98,7 +100,9 @@ class _HistoriKonselingScreenState extends State<HistoriKonselingScreen> {
       );
 
       if (bimbinganRes.statusCode != 200) {
-        throw Exception('Gagal mengambil data bimbingan');
+        debugPrint('Gagal mengambil data bimbingan');
+        setState(() => _isLoading = false);
+        return;
       }
 
       final bimbinganData = json.decode(bimbinganRes.body);
