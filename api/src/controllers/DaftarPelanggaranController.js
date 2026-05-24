@@ -102,10 +102,46 @@ export class DaftarPelanggaranController {
       // Get created_by from JWT auth
       const createdBy = req.user?.id_pengguna || null;
 
+      // Check if existing record for the same student and violation (regardless of date)
+      const checkDate = tanggal || new Date().toISOString().split("T")[0];
+      const existingRecords =
+        await DaftarPelanggaranModel.getDaftarPelanggaranBySiswaId(siswa_id);
+      const existing = existingRecords.find(
+        (r) => r.pelanggaran_id === pelanggaran_id,
+      );
+
+      if (existing) {
+        // Auto-increment jumlah
+        const newJumlah =
+          (existing.jumlah_pelanggaran || 0) + (jumlah_pelanggaran || 1);
+        const newTotalSkor =
+          (point || existing.pelanggaran?.point || 0) * newJumlah;
+
+        const updatedDaftarPelanggaran =
+          await DaftarPelanggaranModel.updateDaftarPelanggaran(
+            existing.id_daftar_pelanggaran,
+            {
+              jumlah_pelanggaran: newJumlah,
+              total_skor: newTotalSkor,
+              hukuman_diberikan:
+                hukuman_diberikan || existing.hukuman_diberikan,
+              keterangan: keterangan || existing.keterangan,
+              tanggal: checkDate,
+            },
+          );
+
+        return res.status(201).json({
+          success: true,
+          message:
+            "Data daftar pelanggaran berhasil diperbarui (jumlah ditambahkan)",
+          data: updatedDaftarPelanggaran,
+        });
+      }
+
       const daftarPelanggaranData = {
         siswa_id,
         pelanggaran_id,
-        tanggal: tanggal || new Date().toISOString().split("T")[0],
+        tanggal: checkDate,
         jumlah_pelanggaran: jumlah,
         total_skor: totalSkor,
         hukuman_diberikan: hukuman_diberikan || null,

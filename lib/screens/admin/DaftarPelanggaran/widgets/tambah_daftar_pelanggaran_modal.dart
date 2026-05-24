@@ -108,12 +108,6 @@ class _TambahDaftarPelanggaranModalState
     _calculateTotalAndSanksi();
   }
 
-  void _handleJumlahChange(int index, int jumlah) {
-    setState(() {
-      _pelanggaranList[index]['jumlahPelanggaran'] = jumlah;
-    });
-    _calculateTotalAndSanksi();
-  }
 
   void _addPelanggaranRow() {
     setState(() {
@@ -743,53 +737,6 @@ class _TambahDaftarPelanggaranModalState
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
-                  ),
-                ),
-                const Spacer(),
-                // Jumlah
-                const Text('Jumlah: ', style: TextStyle(fontSize: 13)),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          final currentJumlah =
-                              item['jumlahPelanggaran'] as int? ?? 1;
-                          if (currentJumlah > 1) {
-                            _handleJumlahChange(index, currentJumlah - 1);
-                          }
-                        },
-                        icon: const Icon(Icons.remove, size: 16),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
-                        ),
-                      ),
-                      Text(
-                        '${item['jumlahPelanggaran'] ?? 1}',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          final currentJumlah =
-                              item['jumlahPelanggaran'] as int? ?? 1;
-                          _handleJumlahChange(index, currentJumlah + 1);
-                        },
-                        icon: const Icon(Icons.add, size: 16),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ],
