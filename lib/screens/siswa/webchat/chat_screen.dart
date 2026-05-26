@@ -597,7 +597,18 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
                         itemCount: _messages.length,
                         itemBuilder: (context, index) {
-                          return _buildMessageBubble(_messages[index]);
+                          final message = _messages[index];
+                          final showDate = index == 0 || message['date'] != _messages[index - 1]['date'];
+
+                          if (showDate) {
+                            return Column(
+                              children: [
+                                _buildDateSeparator(message['date'] ?? ''),
+                                _buildMessageBubble(message),
+                              ],
+                            );
+                          }
+                          return _buildMessageBubble(message);
                         },
                       ),
             ),
@@ -711,6 +722,33 @@ class _ChatScreenState extends State<ChatScreen> {
             fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateSeparator(String date) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+        border: Border.all(color: Colors.grey[200]!),
+      ),
+      child: Text(
+        date,
+        style: TextStyle(
+          color: Colors.grey[600],
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );
