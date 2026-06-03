@@ -12,6 +12,7 @@ import pelanggaranRoutes from "./src/routes/pelanggaranRoutes.js";
 import bimbinganRoutes from "./src/routes/bimbinganRoutes.js";
 import daftarPelanggaranRoutes from "./src/routes/daftarPelanggaranRoutes.js";
 import webChatRoutes from "./src/routes/webChatRoutes.js";
+import waliKelasRoutes from "./src/routes/waliKelasRoutes.js";
 import { AuthController } from "./src/controllers/AuthController.js";
 import { testConnection } from "./src/config/database.js";
 import { globalLimiter, authLimiter } from "./src/middleware/rateLimiter.js";
@@ -29,8 +30,8 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(compression()); // Kompresi response (gzip) — mengurangi ukuran transfer 70-80%
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Rate Limiting - perlindungan global dari abuse & traffic spike
 app.use(globalLimiter);
@@ -42,14 +43,14 @@ app.use((req, res, next) => {
       console.error(`⏰ Request timeout: ${req.method} ${req.path}`);
       res.status(408).json({
         success: false,
-        message: "Request timeout. Server terlalu lama memproses permintaan.",
+        message: 'Request timeout. Server terlalu lama memproses permintaan.',
       });
     }
   }, 30000);
 
   // Bersihkan timeout saat response selesai
-  res.on("finish", () => clearTimeout(timeout));
-  res.on("close", () => clearTimeout(timeout));
+  res.on('finish', () => clearTimeout(timeout));
+  res.on('close', () => clearTimeout(timeout));
   next();
 });
 
@@ -86,6 +87,9 @@ app.use("/api/pengguna", penggunaRoutes);
 
 // Mount siswa routes
 app.use("/api/siswa", siswaRoutes);
+
+// Mount wali kelas routes
+app.use("/api/wali-kelas", waliKelasRoutes);
 
 // Mount orang tua routes
 app.use("/api/orang-tua", orangTuaRoutes);

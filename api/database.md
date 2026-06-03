@@ -4,7 +4,7 @@ id_pengguna BIGSERIAL PRIMARY KEY,
 nama VARCHAR(100) NOT NULL,
 email VARCHAR(100) UNIQUE NOT NULL,
 password VARCHAR(255) NOT NULL,
-role VARCHAR(20) NOT NULL CHECK (role IN ('Admin', 'Siswa', 'Orang Tua')),
+role VARCHAR(20) NOT NULL CHECK (role IN ('Admin', 'Siswa', 'Orang Tua', 'Wali Kelas')),
 tanggal_daftar DATE NOT NULL DEFAULT CURRENT_DATE,
 is_active BOOLEAN DEFAULT TRUE,
 created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
@@ -173,14 +173,31 @@ DROP COLUMN IF EXISTS attachment_url;
 ALTER TABLE web_chat
 DROP COLUMN IF EXISTS attachment_type;
 
-Kolom untuk menyimpan URL/path file PDF surat undangan yang diupload admin
+-- Kolom untuk menyimpan URL/path file PDF surat undangan yang diupload admin
 ALTER TABLE daftar_pelanggaran
 ADD COLUMN surat_undangan TEXT;
 
 -- ============================================
--- MIGRATION: Tambah kolom notifikasi_last_read pada pengguna
+-- MIGRATION: Tambah tabel wali_kelas
 -- ============================================
--- Kolom untuk menyimpan timestamp terakhir kali user membuka menu notifikasi
--- Digunakan untuk menghitung badge unread notifikasi
-ALTER TABLE pengguna
-ADD COLUMN notifikasi_last_read TIMESTAMP WITH TIME ZONE DEFAULT NOW();
+-- Tabel untuk menyimpan data wali kelas dan jurusannya
+CREATE TABLE wali_kelas (
+id_wali_kelas BIGSERIAL PRIMARY KEY,
+pengguna_id BIGINT NOT NULL REFERENCES pengguna(id_pengguna) ON DELETE CASCADE,
+nama VARCHAR(100) NOT NULL,
+nip VARCHAR(50),
+jurusan VARCHAR(50) NOT NULL,
+created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+UNIQUE(pengguna_id)
+);
+
+CREATE INDEX idx_wali_kelas_pengguna ON wali_kelas(pengguna_id);
+CREATE INDEX idx_wali_kelas_jurusan ON wali_kelas(jurusan);
+
+-- ============================================
+-- MIGRATION: Update Check Constraint on Pengguna Role
+-- ============================================
+-- Drop constraint role lama dan buat yang baru agar mencakup 'Wali Kelas'
+ALTER TABLE pengguna DROP CONSTRAINT IF EXISTS pengguna_role_check;
+ALTER TABLE pengguna ADD CONSTRAINT pengguna_role_check CHECK (role IN ('Admin', 'Siswa', 'Orang Tua', 'Wali Kelas'));

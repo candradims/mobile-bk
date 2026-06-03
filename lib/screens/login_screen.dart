@@ -163,6 +163,9 @@ class _LoginScreenState extends State<LoginScreen>
           case 'admin':
             dashboardRoute = AppRoutes.adminDashboard;
             break;
+          case 'wali_kelas':
+            dashboardRoute = AppRoutes.walikelasDashboard;
+            break;
           case 'siswa':
             dashboardRoute = AppRoutes.siswaDashboard;
             break;

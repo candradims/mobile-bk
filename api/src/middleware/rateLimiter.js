@@ -6,10 +6,10 @@ import rateLimit from "express-rate-limit";
  */
 
 // ─── Global Rate Limiter ────────────────────────────────────────────
-// Berlaku untuk SEMUA endpoint: max 100 request per 1 menit per IP
+// Berlaku untuk SEMUA endpoint: max 200 request per 1 menit per IP
 export const globalLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 menit
-  max: 100,
+  max: 200,
   standardHeaders: true, // Return rate limit info in `RateLimit-*` headers
   legacyHeaders: false, // Disable `X-RateLimit-*` headers
   message: {

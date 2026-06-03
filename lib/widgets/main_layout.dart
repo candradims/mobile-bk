@@ -60,6 +60,8 @@ class _MainLayoutState extends State<MainLayout> {
   }
 
   void _navigateToProfile() {
+    final normalizedRole = _userRole.toLowerCase().replaceAll(' ', '_');
+    if (normalizedRole == 'wali_kelas') return;
     Navigator.pushNamed(context, '/profile');
   }
 
@@ -171,6 +173,8 @@ class _MainLayoutContentState extends State<_MainLayoutContent> {
   }
 
   void _navigateToProfile() {
+    final normalizedRole = _userRole.toLowerCase().replaceAll(' ', '_');
+    if (normalizedRole == 'wali_kelas') return;
     Navigator.pushNamed(context, '/profile');
   }
 

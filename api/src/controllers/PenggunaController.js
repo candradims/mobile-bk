@@ -78,7 +78,7 @@ export class PenggunaController {
       }
 
       // Validasi role
-      const validRoles = ["Admin", "Siswa", "Orang Tua"];
+      const validRoles = ["Admin", "Siswa", "Orang Tua", "Wali Kelas"];
       if (!validRoles.includes(role)) {
         return res.status(400).json({
           success: false,
@@ -147,7 +147,7 @@ export class PenggunaController {
 
       // Validasi role jika ada
       if (updateData.role) {
-        const validRoles = ["Admin", "Siswa", "Orang Tua"];
+        const validRoles = ["Admin", "Siswa", "Orang Tua", "Wali Kelas"];
         if (!validRoles.includes(updateData.role)) {
           return res.status(400).json({
             success: false,
@@ -231,7 +231,7 @@ export class PenggunaController {
     try {
       const { role } = req.params;
 
-      const validRoles = ["Admin", "Siswa", "Orang Tua"];
+      const validRoles = ["Admin", "Siswa", "Orang Tua", "Wali Kelas"];
       if (!validRoles.includes(role)) {
         return res.status(400).json({
           success: false,
@@ -300,7 +300,7 @@ export class PenggunaController {
         failed: [],
       };
 
-      const validRoles = ["Admin", "Siswa", "Orang Tua"];
+      const validRoles = ["Admin", "Siswa", "Orang Tua", "Wali Kelas"];
 
       for (const row of jsonData) {
         try {
@@ -340,6 +340,8 @@ export class PenggunaController {
             else if (roleLower === "siswa") role = "Siswa";
             else if (roleLower === "orang tua" || roleLower === "orangtua")
               role = "Orang Tua";
+            else if (roleLower === "wali kelas" || roleLower === "walikelas")
+              role = "Wali Kelas";
           }
 
           // Validate required fields
@@ -426,9 +428,7 @@ export class PenggunaController {
         });
       }
 
-      const updatedUser = await UserModel.updateNotifikasiLastRead(
-        parseInt(id),
-      );
+      const updatedUser = await UserModel.updateNotifikasiLastRead(parseInt(id));
 
       res.status(200).json({
         success: true,
@@ -445,3 +445,4 @@ export class PenggunaController {
     }
   }
 }
+

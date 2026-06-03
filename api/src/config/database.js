@@ -8,7 +8,7 @@ const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error(
-    "Missing Supabase environment variables. Please check your .env file.",
+    "Missing Supabase environment variables. Please check your .env file."
   );
 }
 
@@ -20,9 +20,9 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   },
   global: {
     fetch: (url, options = {}) => {
-      // Timeout 15 detik untuk setiap request ke Supabase
+      // Timeout 20 detik untuk setiap request ke Supabase
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
       return fetch(url, {
         ...options,
         signal: controller.signal,
@@ -38,7 +38,7 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 // - Rate limit sesaat
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const withRetry = async (operation, maxRetries = 3) => {
+export const withRetry = async (operation, maxRetries = 4) => {
   let lastError;
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
@@ -63,10 +63,10 @@ const withRetry = async (operation, maxRetries = 3) => {
         // Retry untuk error server / transient
         lastError = result.error;
         if (attempt < maxRetries) {
-          const backoff = 500 * Math.pow(2, attempt - 1); // 500ms, 1s, 2s
+          const backoff = 400 * Math.pow(2, attempt - 1); // 400ms, 800ms, 1.6s, 3.2s
           console.warn(
             `⚠️ DB operation failed (attempt ${attempt}/${maxRetries}), retrying in ${backoff}ms...`,
-            result.error.message,
+            result.error.message
           );
           await delay(backoff);
           continue;
@@ -79,10 +79,10 @@ const withRetry = async (operation, maxRetries = 3) => {
 
       // Network timeout / abort — retry
       if (attempt < maxRetries) {
-        const backoff = 500 * Math.pow(2, attempt - 1);
+        const backoff = 400 * Math.pow(2, attempt - 1);
         console.warn(
           `⚠️ DB request error (attempt ${attempt}/${maxRetries}), retrying in ${backoff}ms...`,
-          error.message,
+          error.message
         );
         await delay(backoff);
         continue;
@@ -111,7 +111,8 @@ export const testConnection = async () => {
 
 // ─── Database Utility Functions (dengan Retry) ───────────────────────
 export const db = {
-  select: (table) => withRetry(() => supabase.from(table).select("*")),
+  select: (table) =>
+    withRetry(() => supabase.from(table).select("*")),
 
   selectColumns: (table, columns, condition = null) =>
     withRetry(() => {
@@ -128,22 +129,26 @@ export const db = {
   update: async (table, data, condition) => {
     console.log(`📊 DB Update on table ${table}:`, { data, condition });
     return withRetry(() =>
-      supabase.from(table).update(data).match(condition).select(),
+      supabase.from(table).update(data).match(condition).select()
     );
   },
 
   delete: (table, condition) =>
-    withRetry(() => supabase.from(table).delete().match(condition).select()),
+    withRetry(() =>
+      supabase.from(table).delete().match(condition).select()
+    ),
 
   findOne: (table, condition) =>
-    withRetry(() => supabase.from(table).select("*").match(condition).single()),
+    withRetry(() =>
+      supabase.from(table).select("*").match(condition).single()
+    ),
 
   count: (table, condition = {}) =>
     withRetry(() =>
       supabase
         .from(table)
         .select("*", { count: "exact", head: true })
-        .match(condition),
+        .match(condition)
     ),
 };
 

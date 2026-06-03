@@ -58,21 +58,21 @@ router.get("/", authenticate, DaftarPelanggaranController.getAll);
 router.get(
   "/top5",
   authenticate,
-  DaftarPelanggaranController.getTop5Pelanggaran,
+  DaftarPelanggaranController.getTop5Pelanggaran
 );
 
 // Get summary per siswa (total skor kumulatif)
 router.get(
   "/summary",
   authenticate,
-  DaftarPelanggaranController.getSummaryBySiswa,
+  DaftarPelanggaranController.getSummaryBySiswa
 );
 
 // Get daftar pelanggaran by siswa ID (must be before /:id to avoid route conflict)
 router.get(
   "/siswa/:siswaId",
   authenticate,
-  DaftarPelanggaranController.getBySiswaId,
+  DaftarPelanggaranController.getBySiswaId
 );
 
 // Get daftar pelanggaran by ID
@@ -86,7 +86,7 @@ router.post(
   "/upload-sp",
   authenticate,
   upload.single("file"),
-  DaftarPelanggaranController.uploadSuratPeringatan,
+  DaftarPelanggaranController.uploadSuratPeringatan
 );
 
 // Upload surat undangan
@@ -94,7 +94,7 @@ router.post(
   "/upload-undangan",
   authenticate,
   uploadUndangan.single("file"),
-  DaftarPelanggaranController.uploadSuratUndangan,
+  DaftarPelanggaranController.uploadSuratUndangan
 );
 
 // Update daftar pelanggaran

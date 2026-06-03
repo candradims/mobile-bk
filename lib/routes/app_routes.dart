@@ -19,6 +19,9 @@ import '../screens/admin/LaporanBimbingan/laporan_bimbingan_screen.dart';
 import '../screens/admin/DaftarPelanggaran/daftar_pelanggaran_screen.dart';
 import '../screens/admin/LaporanPelanggaran/laporan_pelanggaran_screen.dart';
 import '../screens/admin/webchat/webchat_screen.dart';
+import '../screens/walikelas/dashboard_walikelas_screen.dart';
+import '../screens/walikelas/laporan_bimbingan_screen.dart';
+import '../screens/walikelas/laporan_pelanggaran_screen.dart';
 
 class AppRoutes {
   static const String login = '/login';
@@ -28,6 +31,7 @@ class AppRoutes {
   static const String adminDashboard = '/admin/dashboard';
   static const String siswaDashboard = '/siswa/dashboard';
   static const String orangtuaDashboard = '/orangtua/dashboard';
+  static const String walikelasDashboard = '/walikelas/dashboard';
 
   // Admin routes
   static const String dataPengguna = '/admin/data-pengguna';
@@ -49,6 +53,10 @@ class AppRoutes {
   // Orang tua routes
   static const String orangtuaPelanggaran = '/orangtua/pelanggaran';
   static const String orangtuaKonseling = '/orangtua/konseling';
+
+  // Walikelas routes
+  static const String walikelasPelanggaran = '/walikelas/pelanggaran';
+  static const String walikelasBimbingan = '/walikelas/bimbingan';
 
   // Profile
   static const String profile = '/profile';
@@ -78,6 +86,10 @@ class AppRoutes {
       orangtuaDashboard: (context) => const DashboardOrangTuaScreen(),
       orangtuaPelanggaran: (context) => const HistoriPelanggaranScreen(),
       orangtuaKonseling: (context) => const HistoriKonselingScreen(),
+      // Walikelas routes
+      walikelasDashboard: (context) => const DashboardWalikelasScreen(),
+      walikelasPelanggaran: (context) => const LaporanPelanggaranWalikelasScreen(),
+      walikelasBimbingan: (context) => const LaporanBimbinganWalikelasScreen(),
       // Profile
       profile: (context) => const ProfileScreen(),
     };
@@ -142,6 +154,16 @@ class AppRoutes {
       case orangtuaKonseling:
         return MaterialPageRoute(
           builder: (_) => const HistoriKonselingScreen(),
+        );
+      case walikelasDashboard:
+        return MaterialPageRoute(builder: (_) => const DashboardWalikelasScreen());
+      case walikelasPelanggaran:
+        return MaterialPageRoute(
+          builder: (_) => const LaporanPelanggaranWalikelasScreen(),
+        );
+      case walikelasBimbingan:
+        return MaterialPageRoute(
+          builder: (_) => const LaporanBimbinganWalikelasScreen(),
         );
       case profile:
         return MaterialPageRoute(builder: (_) => const ProfileScreen());

@@ -40,7 +40,7 @@ router.post(
   "/upload-visit",
   authenticate,
   uploadVisit.single("file"),
-  BimbinganController.uploadSuratHomeVisit,
+  BimbinganController.uploadSuratHomeVisit
 );
 
 // Public routes (tetap butuh auth)
@@ -51,7 +51,7 @@ router.get("/siswa/:siswaId", authenticate, BimbinganController.getBySiswaId);
 router.get(
   "/konselor/:konselorId",
   authenticate,
-  BimbinganController.getByKonselorId,
+  BimbinganController.getByKonselorId
 );
 router.get("/:id", authenticate, BimbinganController.getById);
 

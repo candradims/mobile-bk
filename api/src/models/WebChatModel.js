@@ -171,22 +171,35 @@ class WebChatModel {
     if (error) throw error;
 
     if (targetRole === "Siswa" && data && data.length > 0) {
-      // Fetch jurusan from siswa table for each partner
-      const penggunaIds = data.map((p) => p.id_pengguna);
+      // Fetch all siswa to match by pengguna_id or name (fallback)
       const { data: siswaList, error: siswaError } = await supabase
         .from("siswa")
-        .select("pengguna_id, jurusan")
-        .in("pengguna_id", penggunaIds);
+        .select("pengguna_id, nama_siswa, jurusan");
 
       if (!siswaError && siswaList) {
-        const jurusanMap = {};
+        const jurusanMapById = {};
+        const jurusanMapByName = {};
         siswaList.forEach((s) => {
-          jurusanMap[s.pengguna_id] = s.jurusan;
+          if (s.pengguna_id) {
+            jurusanMapById[s.pengguna_id] = s.jurusan;
+          }
+          if (s.nama_siswa) {
+            jurusanMapByName[s.nama_siswa.toLowerCase().trim()] = s.jurusan;
+          }
         });
-        return data.map((partner) => ({
-          ...partner,
-          jurusan: jurusanMap[partner.id_pengguna] || "-",
-        }));
+
+        return data.map((partner) => {
+          let jurusan = "-";
+          if (jurusanMapById[partner.id_pengguna]) {
+            jurusan = jurusanMapById[partner.id_pengguna];
+          } else if (partner.nama && jurusanMapByName[partner.nama.toLowerCase().trim()]) {
+            jurusan = jurusanMapByName[partner.nama.toLowerCase().trim()];
+          }
+          return {
+            ...partner,
+            jurusan: jurusan,
+          };
+        });
       }
     }
 

@@ -154,6 +154,26 @@ const OrangTuaController = {
         });
       }
 
+      // Sistem otomatis mencari dan menghubungkan akun pengguna berdasarkan role Orang Tua
+      let finalPenggunaId = pengguna_id;
+      if (!finalPenggunaId) {
+        let matchedPengguna = null;
+        if (nama_ayah) {
+          matchedPengguna = await UserModel.getUserByNamaAndRole(nama_ayah, "Orang Tua");
+        }
+        if (!matchedPengguna && nama_ibu) {
+          matchedPengguna = await UserModel.getUserByNamaAndRole(nama_ibu, "Orang Tua");
+        }
+        
+        if (matchedPengguna) {
+          // Check if pengguna_id is already assigned
+          const existingPenggunaLink = await OrangTuaModel.getOrangTuaByPenggunaId(matchedPengguna.id_pengguna);
+          if (!existingPenggunaLink.data) {
+            finalPenggunaId = matchedPengguna.id_pengguna;
+          }
+        }
+      }
+
       const result = await OrangTuaModel.createOrangTua({
         siswa_id,
         nama_ayah,
@@ -165,7 +185,7 @@ const OrangTuaController = {
         alamat,
         telepon,
         status,
-        pengguna_id,
+        pengguna_id: finalPenggunaId,
       });
 
       if (result.error) {
@@ -239,6 +259,25 @@ const OrangTuaController = {
         }
       }
 
+      // Sistem otomatis mencari pengguna_id jika berubah nama_ayah / nama_ibu
+      let finalPenggunaId = pengguna_id !== undefined ? pengguna_id : existingData.data.pengguna_id;
+      if (!finalPenggunaId || (nama_ayah && nama_ayah !== existingData.data.nama_ayah) || (nama_ibu && nama_ibu !== existingData.data.nama_ibu)) {
+        let matchedPengguna = null;
+        if (nama_ayah) {
+          matchedPengguna = await UserModel.getUserByNamaAndRole(nama_ayah, "Orang Tua");
+        }
+        if (!matchedPengguna && nama_ibu) {
+          matchedPengguna = await UserModel.getUserByNamaAndRole(nama_ibu, "Orang Tua");
+        }
+        
+        if (matchedPengguna) {
+          const existingPenggunaLink = await OrangTuaModel.getOrangTuaByPenggunaId(matchedPengguna.id_pengguna);
+          if (!existingPenggunaLink.data || existingPenggunaLink.data.id_orangtua == id) {
+            finalPenggunaId = matchedPengguna.id_pengguna;
+          }
+        }
+      }
+
       const result = await OrangTuaModel.updateOrangTua(id, {
         siswa_id,
         nama_ayah,
@@ -250,7 +289,7 @@ const OrangTuaController = {
         alamat,
         telepon,
         status,
-        pengguna_id,
+        pengguna_id: finalPenggunaId,
       });
 
       if (result.error) {
@@ -439,6 +478,21 @@ const OrangTuaController = {
               ? row.status
               : "Kawin",
           };
+
+          // Sistem otomatis mencari pengguna_id
+          let matchedPengguna = null;
+          if (orangTuaData.nama_ayah) {
+            matchedPengguna = await UserModel.getUserByNamaAndRole(orangTuaData.nama_ayah, "Orang Tua");
+          }
+          if (!matchedPengguna && orangTuaData.nama_ibu) {
+            matchedPengguna = await UserModel.getUserByNamaAndRole(orangTuaData.nama_ibu, "Orang Tua");
+          }
+          if (matchedPengguna) {
+            const existingPenggunaLink = await OrangTuaModel.getOrangTuaByPenggunaId(matchedPengguna.id_pengguna);
+            if (!existingPenggunaLink.data) {
+              orangTuaData.pengguna_id = matchedPengguna.id_pengguna;
+            }
+          }
 
           const result = await OrangTuaModel.createOrangTua(orangTuaData);
           if (result.data) {

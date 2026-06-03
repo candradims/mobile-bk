@@ -4,7 +4,12 @@ export class BimbinganController {
   // Get all bimbingan
   static async getAll(req, res) {
     try {
-      const bimbingan = await BimbinganModel.getAllBimbingan();
+      let bimbingan;
+      if (req.user && req.user.role === "Wali Kelas" && req.user.jurusan) {
+        bimbingan = await BimbinganModel.getAllBimbinganByJurusan(req.user.jurusan);
+      } else {
+        bimbingan = await BimbinganModel.getAllBimbingan();
+      }
 
       res.json({
         success: true,
@@ -91,8 +96,9 @@ export class BimbinganController {
   static async getByKonselorId(req, res) {
     try {
       const { konselorId } = req.params;
-      const bimbingan =
-        await BimbinganModel.getBimbinganByKonselorId(konselorId);
+      const bimbingan = await BimbinganModel.getBimbinganByKonselorId(
+        konselorId
+      );
 
       res.json({
         success: true,
@@ -253,7 +259,7 @@ export class BimbinganController {
       // Get data untuk notifikasi ke siswa dan orang tua
       const notificationData =
         await BimbinganController.getNotificationRecipients(
-          finalSiswaId || existing.siswa_id,
+          finalSiswaId || existing.siswa_id
         );
 
       res.json({
@@ -303,7 +309,12 @@ export class BimbinganController {
   // Get top 5 jenis bimbingan by frequency
   static async getTop5Bimbingan(req, res) {
     try {
-      const bimbingan = await BimbinganModel.getAllBimbingan();
+      let bimbingan;
+      if (req.user && req.user.role === "Wali Kelas" && req.user.jurusan) {
+        bimbingan = await BimbinganModel.getAllBimbinganByJurusan(req.user.jurusan);
+      } else {
+        bimbingan = await BimbinganModel.getAllBimbingan();
+      }
 
       // Count frequency of each jenis bimbingan
       const jenisCount = {};

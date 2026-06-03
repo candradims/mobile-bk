@@ -7,7 +7,12 @@ export class SiswaController {
   // Get all siswa
   static async getAllSiswa(req, res) {
     try {
-      const siswa = await SiswaModel.getAllSiswa();
+      let siswa;
+      if (req.user && req.user.role === "Wali Kelas" && req.user.jurusan) {
+        siswa = await SiswaModel.getSiswaByJurusan(req.user.jurusan);
+      } else {
+        siswa = await SiswaModel.getAllSiswa();
+      }
       res.status(200).json({
         success: true,
         message: "Data siswa berhasil diambil",
@@ -115,6 +120,18 @@ export class SiswaController {
         });
       }
 
+      // Cek otomatis pengguna_id jika tidak disediakan
+      let finalPenggunaId = pengguna_id;
+      if (!finalPenggunaId && nama_siswa) {
+        const matchedPengguna = await UserModel.getUserByNamaAndRole(nama_siswa, "Siswa");
+        if (matchedPengguna) {
+          const existingPenggunaLink = await SiswaModel.getSiswaByPenggunaId(matchedPengguna.id_pengguna);
+          if (!existingPenggunaLink) {
+            finalPenggunaId = matchedPengguna.id_pengguna;
+          }
+        }
+      }
+
       const siswaData = {
         nis,
         nama_siswa,
@@ -126,7 +143,7 @@ export class SiswaController {
         jurusan,
         hobi,
         cita_cita,
-        pengguna_id,
+        pengguna_id: finalPenggunaId,
       };
 
       const newSiswa = await SiswaModel.createSiswa(siswaData);
@@ -196,7 +213,19 @@ export class SiswaController {
       if (jurusan !== undefined) siswaData.jurusan = jurusan;
       if (hobi !== undefined) siswaData.hobi = hobi;
       if (cita_cita !== undefined) siswaData.cita_cita = cita_cita;
-      if (pengguna_id !== undefined) siswaData.pengguna_id = pengguna_id;
+      // Cek otomatis pengguna_id jika nama_siswa berubah
+      let finalPenggunaId = pengguna_id !== undefined ? pengguna_id : existingSiswa.pengguna_id;
+      if (!finalPenggunaId || (nama_siswa && nama_siswa !== existingSiswa.nama_siswa)) {
+        const matchedPengguna = await UserModel.getUserByNamaAndRole(nama_siswa || existingSiswa.nama_siswa, "Siswa");
+        if (matchedPengguna) {
+          const existingPenggunaLink = await SiswaModel.getSiswaByPenggunaId(matchedPengguna.id_pengguna);
+          if (!existingPenggunaLink || existingPenggunaLink.id_siswa == id) {
+            finalPenggunaId = matchedPengguna.id_pengguna;
+          }
+        }
+      }
+
+      if (finalPenggunaId !== undefined) siswaData.pengguna_id = finalPenggunaId;
       if (is_active !== undefined) siswaData.is_active = is_active;
 
       const updatedSiswa = await SiswaModel.updateSiswa(id, siswaData);
@@ -467,6 +496,17 @@ export class SiswaController {
             hobi: row.hobi || null,
             cita_cita: row.cita_cita || null,
           };
+
+          // Sistem otomatis mencari pengguna_id
+          if (siswaData.nama_siswa) {
+            const matchedPengguna = await UserModel.getUserByNamaAndRole(siswaData.nama_siswa, "Siswa");
+            if (matchedPengguna) {
+              const existingPenggunaLink = await SiswaModel.getSiswaByPenggunaId(matchedPengguna.id_pengguna);
+              if (!existingPenggunaLink) {
+                siswaData.pengguna_id = matchedPengguna.id_pengguna;
+              }
+            }
+          }
 
           const result = await SiswaModel.createSiswa(siswaData);
           if (result) {

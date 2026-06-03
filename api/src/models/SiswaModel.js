@@ -6,7 +6,7 @@ export class SiswaModel {
     try {
       const { data, error } = await db.selectColumns(
         "siswa",
-        "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
+        "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at"
       );
 
       if (error) throw error;
@@ -24,9 +24,7 @@ export class SiswaModel {
     try {
       const { data, error } = await supabase
         .from("siswa")
-        .select(
-          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
-        )
+        .select("id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at")
         .eq("id_siswa", id)
         .maybeSingle();
 
@@ -45,9 +43,7 @@ export class SiswaModel {
     try {
       const { data, error } = await supabase
         .from("siswa")
-        .select(
-          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
-        )
+        .select("id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at")
         .eq("nis", nis)
         .maybeSingle();
 
@@ -66,9 +62,7 @@ export class SiswaModel {
     try {
       const { data, error } = await supabase
         .from("siswa")
-        .select(
-          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
-        )
+        .select("id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at")
         .eq("jurusan", jurusan);
 
       if (error) throw error;
@@ -156,9 +150,7 @@ export class SiswaModel {
     try {
       const { data, error } = await supabase
         .from("siswa")
-        .select(
-          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
-        )
+        .select("id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at")
         .eq("pengguna_id", penggunaId)
         .maybeSingle();
 
@@ -177,9 +169,7 @@ export class SiswaModel {
     try {
       const { data, error } = await supabase
         .from("siswa")
-        .select(
-          "id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at",
-        )
+        .select("id_siswa, nis, nama_siswa, tempat_lahir, tanggal_lahir, agama, alamat, telepon, jurusan, hobi, cita_cita, pengguna_id, is_active, created_at, updated_at")
         .ilike("nama_siswa", `%${nama}%`)
         .maybeSingle();
 
@@ -242,7 +232,7 @@ export class SiswaModel {
       }
 
       console.log(
-        `✅ Delete siswa by jurusan ${jurusan} successful: ${siswaIds.length} records`,
+        `✅ Delete siswa by jurusan ${jurusan} successful: ${siswaIds.length} records`
       );
       return {
         deletedCount: siswaIds.length,

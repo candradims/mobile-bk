@@ -1,12 +1,11 @@
-import { db, supabase } from "../config/database.js";
+import { db, supabase, withRetry } from "../config/database.js";
 
 export class DaftarPelanggaranModel {
   // Get all daftar pelanggaran with joins
   static async getAllDaftarPelanggaran() {
     const { data, error } = await supabase
       .from("daftar_pelanggaran")
-      .select(
-        `
+      .select(`
         id_daftar_pelanggaran,
         siswa_id,
         pelanggaran_id,
@@ -37,12 +36,58 @@ export class DaftarPelanggaranModel {
           point,
           hukuman
         )
-      `,
-      )
-      .order("created_at", { ascending: false });
+      `)
+      .order('created_at', { ascending: false });
 
     if (error) {
       throw new Error(`Failed to get all daftar pelanggaran: ${error.message}`);
+    }
+
+    return data;
+  }
+
+  static async getAllDaftarPelanggaranByJurusan(jurusan) {
+    const { data, error } = await withRetry(() =>
+      supabase
+        .from("daftar_pelanggaran")
+        .select(`
+          id_daftar_pelanggaran,
+          siswa_id,
+          pelanggaran_id,
+          tanggal,
+          jumlah_pelanggaran,
+          total_skor,
+          hukuman_diberikan,
+          keterangan,
+          status,
+          surat_peringatan,
+          surat_undangan,
+          created_by,
+          created_at,
+          updated_at,
+          siswa!inner (
+            id_siswa,
+            nis,
+            nama_siswa,
+            jurusan,
+            pengguna:pengguna_id (
+              nama
+            )
+          ),
+          pelanggaran:pelanggaran_id (
+            id_pelanggaran,
+            kode_pelanggaran,
+            jenis_pelanggaran,
+            point,
+            hukuman
+          )
+        `)
+        .eq('siswa.jurusan', jurusan)
+        .order('created_at', { ascending: false })
+    );
+
+    if (error) {
+      throw new Error(`Failed to get all daftar pelanggaran by jurusan: ${error.message}`);
     }
 
     return data;
@@ -95,41 +140,41 @@ export class DaftarPelanggaranModel {
 
   // Get daftar pelanggaran by siswa ID
   static async getDaftarPelanggaranBySiswaId(siswaId) {
-    const { data, error } = await supabase
-      .from("daftar_pelanggaran")
-      .select(
-        `
-        id_daftar_pelanggaran,
-        siswa_id,
-        pelanggaran_id,
-        tanggal,
-        jumlah_pelanggaran,
-        total_skor,
-        hukuman_diberikan,
-        keterangan,
-        status,
-        surat_peringatan,
-        surat_undangan,
-        created_by,
-        created_at,
-        updated_at,
-        siswa:siswa_id (
-          id_siswa,
-          nis,
-          nama_siswa,
-          jurusan
-        ),
-        pelanggaran:pelanggaran_id (
-          id_pelanggaran,
-          kode_pelanggaran,
-          jenis_pelanggaran,
-          point,
-          hukuman
-        )
-      `,
-      )
-      .eq("siswa_id", siswaId)
-      .order("created_at", { ascending: false });
+    const { data, error } = await withRetry(() =>
+      supabase
+        .from("daftar_pelanggaran")
+        .select(`
+          id_daftar_pelanggaran,
+          siswa_id,
+          pelanggaran_id,
+          tanggal,
+          jumlah_pelanggaran,
+          total_skor,
+          hukuman_diberikan,
+          keterangan,
+          status,
+          surat_peringatan,
+          surat_undangan,
+          created_by,
+          created_at,
+          updated_at,
+          siswa:siswa_id (
+            id_siswa,
+            nis,
+            nama_siswa,
+            jurusan
+          ),
+          pelanggaran:pelanggaran_id (
+            id_pelanggaran,
+            kode_pelanggaran,
+            jenis_pelanggaran,
+            point,
+            hukuman
+          )
+        `)
+        .eq('siswa_id', siswaId)
+        .order('created_at', { ascending: false })
+    );
 
     if (error) {
       throw new Error(

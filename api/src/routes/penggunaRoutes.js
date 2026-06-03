@@ -57,11 +57,7 @@ router.get("/role/:role", authenticate, PenggunaController.getUsersByRole);
 router.get("/:id", authenticate, PenggunaController.getUserById);
 
 // Update notifikasi last read (accessible by the user themselves)
-router.put(
-  "/:id/notifikasi-read",
-  authenticate,
-  PenggunaController.updateNotifikasiLastRead,
-);
+router.put("/:id/notifikasi-read", authenticate, PenggunaController.updateNotifikasiLastRead);
 
 // Protected routes - hanya Admin yang bisa create, update, delete
 router.post("/", authenticate, adminOnly, PenggunaController.createUser);

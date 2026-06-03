@@ -4,8 +4,12 @@ export class DaftarPelanggaranController {
   // Get all daftar pelanggaran
   static async getAll(req, res) {
     try {
-      const daftarPelanggaran =
-        await DaftarPelanggaranModel.getAllDaftarPelanggaran();
+      let daftarPelanggaran;
+      if (req.user && req.user.role === "Wali Kelas" && req.user.jurusan) {
+        daftarPelanggaran = await DaftarPelanggaranModel.getAllDaftarPelanggaranByJurusan(req.user.jurusan);
+      } else {
+        daftarPelanggaran = await DaftarPelanggaranModel.getAllDaftarPelanggaran();
+      }
 
       res.status(200).json({
         success: true,
@@ -104,36 +108,28 @@ export class DaftarPelanggaranController {
 
       // Check if existing record for the same student and violation (regardless of date)
       const checkDate = tanggal || new Date().toISOString().split("T")[0];
-      const existingRecords =
-        await DaftarPelanggaranModel.getDaftarPelanggaranBySiswaId(siswa_id);
-      const existing = existingRecords.find(
-        (r) => r.pelanggaran_id === pelanggaran_id,
-      );
+      const existingRecords = await DaftarPelanggaranModel.getDaftarPelanggaranBySiswaId(siswa_id);
+      const existing = existingRecords.find(r => r.pelanggaran_id === pelanggaran_id);
 
       if (existing) {
         // Auto-increment jumlah
-        const newJumlah =
-          (existing.jumlah_pelanggaran || 0) + (jumlah_pelanggaran || 1);
-        const newTotalSkor =
-          (point || existing.pelanggaran?.point || 0) * newJumlah;
-
-        const updatedDaftarPelanggaran =
-          await DaftarPelanggaranModel.updateDaftarPelanggaran(
-            existing.id_daftar_pelanggaran,
-            {
-              jumlah_pelanggaran: newJumlah,
-              total_skor: newTotalSkor,
-              hukuman_diberikan:
-                hukuman_diberikan || existing.hukuman_diberikan,
-              keterangan: keterangan || existing.keterangan,
-              tanggal: checkDate,
-            },
-          );
+        const newJumlah = (existing.jumlah_pelanggaran || 0) + (jumlah_pelanggaran || 1);
+        const newTotalSkor = (point || existing.pelanggaran?.point || 0) * newJumlah;
+        
+        const updatedDaftarPelanggaran = await DaftarPelanggaranModel.updateDaftarPelanggaran(
+          existing.id_daftar_pelanggaran,
+          {
+            jumlah_pelanggaran: newJumlah,
+            total_skor: newTotalSkor,
+            hukuman_diberikan: hukuman_diberikan || existing.hukuman_diberikan,
+            keterangan: keterangan || existing.keterangan,
+            tanggal: checkDate
+          }
+        );
 
         return res.status(201).json({
           success: true,
-          message:
-            "Data daftar pelanggaran berhasil diperbarui (jumlah ditambahkan)",
+          message: "Data daftar pelanggaran berhasil diperbarui (jumlah ditambahkan)",
           data: updatedDaftarPelanggaran,
         });
       }
@@ -152,7 +148,7 @@ export class DaftarPelanggaranController {
 
       const newDaftarPelanggaran =
         await DaftarPelanggaranModel.createDaftarPelanggaran(
-          daftarPelanggaranData,
+          daftarPelanggaranData
         );
 
       res.status(201).json({
@@ -186,8 +182,9 @@ export class DaftarPelanggaranController {
       } = req.body;
 
       // Check if exists
-      const existing =
-        await DaftarPelanggaranModel.getDaftarPelanggaranById(id);
+      const existing = await DaftarPelanggaranModel.getDaftarPelanggaranById(
+        id
+      );
       if (!existing) {
         return res.status(404).json({
           success: false,
@@ -240,8 +237,12 @@ export class DaftarPelanggaranController {
   // Get top 5 jenis pelanggaran by frequency
   static async getTop5Pelanggaran(req, res) {
     try {
-      const daftarPelanggaran =
-        await DaftarPelanggaranModel.getAllDaftarPelanggaran();
+      let daftarPelanggaran;
+      if (req.user && req.user.role === "Wali Kelas" && req.user.jurusan) {
+        daftarPelanggaran = await DaftarPelanggaranModel.getAllDaftarPelanggaranByJurusan(req.user.jurusan);
+      } else {
+        daftarPelanggaran = await DaftarPelanggaranModel.getAllDaftarPelanggaran();
+      }
 
       // Count frequency of each jenis_pelanggaran
       const pelanggaranCount = {};
@@ -279,8 +280,12 @@ export class DaftarPelanggaranController {
   // Get summary per siswa (total skor kumulatif dan hukuman)
   static async getSummaryBySiswa(req, res) {
     try {
-      const daftarPelanggaran =
-        await DaftarPelanggaranModel.getAllDaftarPelanggaran();
+      let daftarPelanggaran;
+      if (req.user && req.user.role === "Wali Kelas" && req.user.jurusan) {
+        daftarPelanggaran = await DaftarPelanggaranModel.getAllDaftarPelanggaranByJurusan(req.user.jurusan);
+      } else {
+        daftarPelanggaran = await DaftarPelanggaranModel.getAllDaftarPelanggaran();
+      }
 
       // Group by siswa_id and calculate cumulative total_skor
       const siswaSummary = {};
@@ -327,7 +332,7 @@ export class DaftarPelanggaranController {
       });
 
       const summary = Object.values(siswaSummary).sort(
-        (a, b) => b.totalSkor - a.totalSkor,
+        (a, b) => b.totalSkor - a.totalSkor
       );
 
       res.status(200).json({
@@ -351,8 +356,9 @@ export class DaftarPelanggaranController {
       const { id } = req.params;
 
       // Check if exists
-      const existing =
-        await DaftarPelanggaranModel.getDaftarPelanggaranById(id);
+      const existing = await DaftarPelanggaranModel.getDaftarPelanggaranById(
+        id
+      );
       if (!existing) {
         return res.status(404).json({
           success: false,
@@ -415,8 +421,8 @@ export class DaftarPelanggaranController {
           item.id_daftar_pelanggaran,
           {
             surat_undangan: fileUrl,
-          },
-        ),
+          }
+        )
       );
 
       await Promise.all(updatePromises);
@@ -479,8 +485,8 @@ export class DaftarPelanggaranController {
           item.id_daftar_pelanggaran,
           {
             surat_peringatan: fileUrl,
-          },
-        ),
+          }
+        )
       );
 
       await Promise.all(updatePromises);

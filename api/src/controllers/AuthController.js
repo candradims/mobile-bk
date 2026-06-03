@@ -1,19 +1,23 @@
 import jwt from "jsonwebtoken";
 import { jwtConfig } from "../config/jwt.js";
 import { UserModel } from "../models/UserModel.js";
+import { WaliKelasModel } from "../models/WaliKelasModel.js";
 import { sendEmail } from "../config/email.js";
 
 // In-memory OTP store: { email: { otp, expiresAt } }
 const otpStore = new Map();
 
-// Generate JWT Token
-const generateToken = (user) => {
+const generateToken = (user, jurusan = null) => {
   const payload = {
     id_pengguna: user.id_pengguna,
     email: user.email,
     role: user.role,
     nama: user.nama,
   };
+
+  if (jurusan) {
+    payload.jurusan = jurusan;
+  }
 
   return jwt.sign(payload, jwtConfig.secret, {
     expiresIn: jwtConfig.expiresIn,
@@ -59,10 +63,21 @@ export class AuthController {
         });
       }
 
-      // Role otomatis diambil dari database, tidak perlu validasi manual
+      // If user is Wali Kelas, fetch their jurusan
+      let jurusan = null;
+      if (user.role === "Wali Kelas") {
+        try {
+          const waliKelas = await WaliKelasModel.getWaliKelasByPenggunaId(user.id_pengguna);
+          if (waliKelas) {
+            jurusan = waliKelas.jurusan;
+          }
+        } catch (err) {
+          console.error("Wali kelas fetch error:", err);
+        }
+      }
 
       // Generate JWT Token
-      const token = generateToken(user);
+      const token = generateToken(user, jurusan);
 
       // Response tanpa password
       const userResponse = {
@@ -70,6 +85,7 @@ export class AuthController {
         nama: user.nama,
         email: user.email,
         role: user.role,
+        jurusan: jurusan,
         tanggal_daftar: user.tanggal_daftar,
         is_active: user.is_active,
         profile: user.profile,
@@ -190,9 +206,7 @@ export class AuthController {
         emailSent = true;
         console.log(`✅ Email OTP berhasil dikirim ke ${email}`);
       } catch (emailError) {
-        console.warn(
-          `⚠️ Gagal kirim email (${emailError.message}). OTP tetap tersimpan: ${otp}`,
-        );
+        console.warn(`⚠️ Gagal kirim email (${emailError.message}). OTP tetap tersimpan: ${otp}`);
         console.warn(`📋 Gunakan kode OTP ini untuk testing: ${otp}`);
       }
 

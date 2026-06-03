@@ -5,16 +5,14 @@ const OrangTuaModel = {
   async getAllOrangTua() {
     const { data, error } = await supabase
       .from("orang_tua")
-      .select(
-        `
+      .select(`
         *,
         siswa:siswa_id (
           nis,
           nama_siswa,
           jurusan
         )
-      `,
-      )
+      `)
       .order("created_at", { ascending: false });
 
     return { data, error };
@@ -24,16 +22,14 @@ const OrangTuaModel = {
   async getOrangTuaById(id) {
     const { data, error } = await supabase
       .from("orang_tua")
-      .select(
-        `
+      .select(`
         *,
         siswa:siswa_id (
           nis,
           nama_siswa,
           jurusan
         )
-      `,
-      )
+      `)
       .eq("id_orangtua", id)
       .maybeSingle();
 
@@ -44,16 +40,14 @@ const OrangTuaModel = {
   async getOrangTuaBySiswaId(siswaId) {
     const { data, error } = await supabase
       .from("orang_tua")
-      .select(
-        `
+      .select(`
         *,
         siswa:siswa_id (
           nis,
           nama_siswa,
           jurusan
         )
-      `,
-      )
+      `)
       .eq("siswa_id", siswaId)
       .maybeSingle();
 
@@ -142,8 +136,7 @@ const OrangTuaModel = {
   async getOrangTuaByPenggunaId(penggunaId) {
     const { data, error } = await supabase
       .from("orang_tua")
-      .select(
-        `
+      .select(`
         *,
         siswa:siswa_id (
           id_siswa,
@@ -151,8 +144,7 @@ const OrangTuaModel = {
           nama_siswa,
           jurusan
         )
-      `,
-      )
+      `)
       .eq("pengguna_id", penggunaId)
       .maybeSingle();
 
@@ -164,8 +156,7 @@ const OrangTuaModel = {
     // First try nama_ayah
     let { data, error } = await supabase
       .from("orang_tua")
-      .select(
-        `
+      .select(`
         *,
         siswa:siswa_id (
           id_siswa,
@@ -173,8 +164,7 @@ const OrangTuaModel = {
           nama_siswa,
           jurusan
         )
-      `,
-      )
+      `)
       .ilike("nama_ayah", `%${nama}%`)
       .maybeSingle();
 
@@ -182,8 +172,7 @@ const OrangTuaModel = {
     if (!data) {
       const result2 = await supabase
         .from("orang_tua")
-        .select(
-          `
+        .select(`
           *,
           siswa:siswa_id (
             id_siswa,
@@ -191,8 +180,7 @@ const OrangTuaModel = {
             nama_siswa,
             jurusan
           )
-        `,
-        )
+        `)
         .ilike("nama_ibu", `%${nama}%`)
         .maybeSingle();
       data = result2.data;

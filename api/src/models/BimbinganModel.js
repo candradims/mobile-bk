@@ -1,4 +1,4 @@
-import { db, supabase } from "../config/database.js";
+import { db, supabase, withRetry } from "../config/database.js";
 
 export class BimbinganModel {
   static async getAllBimbingan() {
@@ -22,7 +22,7 @@ export class BimbinganModel {
           nama_siswa,
           jurusan
         )
-      `,
+      `
     );
 
     if (error) {
@@ -32,11 +32,43 @@ export class BimbinganModel {
     return data;
   }
 
+  static async getAllBimbinganByJurusan(jurusan) {
+    const { data, error } = await withRetry(() =>
+      supabase
+        .from("bimbingan")
+        .select(`
+          id_bimbingan,
+          siswa_id,
+          tanggal,
+          nama_konselor,
+          konselor_id,
+          jenis,
+          isi,
+          tindakan,
+          surat_home_visit,
+          created_at,
+          updated_at,
+          siswa!inner (
+            id_siswa,
+            nis,
+            nama_siswa,
+            jurusan
+          )
+        `)
+        .eq("siswa.jurusan", jurusan)
+    );
+
+    if (error) {
+      throw new Error(`Failed to get bimbingan by jurusan: ${error.message}`);
+    }
+
+    return data;
+  }
+
   static async getBimbinganById(id) {
     const { data, error } = await supabase
       .from("bimbingan")
-      .select(
-        `
+      .select(`
         id_bimbingan,
         siswa_id,
         tanggal,
@@ -54,8 +86,7 @@ export class BimbinganModel {
           nama_siswa,
           jurusan
         )
-      `,
-      )
+      `)
       .eq("id_bimbingan", id)
       .maybeSingle();
 
@@ -69,8 +100,7 @@ export class BimbinganModel {
   static async getBimbinganBySiswaId(siswaId) {
     const { data, error } = await supabase
       .from("bimbingan")
-      .select(
-        `
+      .select(`
         id_bimbingan,
         siswa_id,
         tanggal,
@@ -88,8 +118,7 @@ export class BimbinganModel {
           nama_siswa,
           jurusan
         )
-      `,
-      )
+      `)
       .eq("siswa_id", siswaId)
       .order("created_at", { ascending: false });
 
@@ -103,8 +132,7 @@ export class BimbinganModel {
   static async getBimbinganByJenis(jenis) {
     const { data, error } = await supabase
       .from("bimbingan")
-      .select(
-        `
+      .select(`
         id_bimbingan,
         siswa_id,
         tanggal,
@@ -122,8 +150,7 @@ export class BimbinganModel {
           nama_siswa,
           jurusan
         )
-      `,
-      )
+      `)
       .eq("jenis", jenis);
 
     if (error) {
@@ -136,8 +163,7 @@ export class BimbinganModel {
   static async getBimbinganByKonselorId(konselorId) {
     const { data, error } = await supabase
       .from("bimbingan")
-      .select(
-        `
+      .select(`
         id_bimbingan,
         siswa_id,
         tanggal,
@@ -155,8 +181,7 @@ export class BimbinganModel {
           nama_siswa,
           jurusan
         )
-      `,
-      )
+      `)
       .eq("konselor_id", konselorId);
 
     if (error) {
@@ -245,8 +270,7 @@ export class BimbinganModel {
   static async getOrangTuaBySiswaId(siswaId) {
     const { data, error } = await supabase
       .from("orang_tua")
-      .select(
-        `
+      .select(`
         id_orangtua,
         siswa_id,
         pengguna_id,
@@ -255,8 +279,7 @@ export class BimbinganModel {
           nama,
           email
         )
-      `,
-      )
+      `)
       .eq("siswa_id", siswaId)
       .maybeSingle();
 
@@ -271,8 +294,7 @@ export class BimbinganModel {
   static async getPenggunaSiswaById(siswaId) {
     const { data, error } = await supabase
       .from("siswa")
-      .select(
-        `
+      .select(`
         id_siswa,
         nis,
         nama_siswa,
@@ -282,8 +304,7 @@ export class BimbinganModel {
           nama,
           email
         )
-      `,
-      )
+      `)
       .eq("id_siswa", siswaId)
       .maybeSingle();
 

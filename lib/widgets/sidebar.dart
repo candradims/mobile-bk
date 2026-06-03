@@ -161,6 +161,27 @@ class _SidebarState extends State<Sidebar> {
     ),
   ];
 
+  List<MenuItem> get _walikelasMenuItems => const [
+    MenuItem(
+      title: "Dashboard",
+      path: "/walikelas/dashboard",
+      icon: Icons.dashboard,
+      color: AppColors.secondary,
+    ),
+    MenuItem(
+      title: "Riwayat Pelanggaran",
+      path: "/walikelas/pelanggaran",
+      icon: Icons.history,
+      color: AppColors.tertiary,
+    ),
+    MenuItem(
+      title: "Riwayat Bimbingan",
+      path: "/walikelas/bimbingan",
+      icon: Icons.support_agent,
+      color: AppColors.success,
+    ),
+  ];
+
   List<MenuItem> get _menuItems {
     // Normalize role: lowercase and replace spaces with underscores
     final normalizedRole = widget.userRole.toLowerCase().replaceAll(' ', '_');
@@ -170,6 +191,8 @@ class _SidebarState extends State<Sidebar> {
       case 'orang_tua':
       case 'orangtua':
         return _orangTuaMenuItems;
+      case 'wali_kelas':
+        return _walikelasMenuItems;
       default:
         return _adminMenuItems;
     }

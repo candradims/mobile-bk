@@ -2,6 +2,31 @@ import jwt from "jsonwebtoken";
 import { jwtConfig } from "../config/jwt.js";
 import { UserModel } from "../models/UserModel.js";
 
+// ─── In-memory cache for auth user lookups (TTL 60 detik) ────────
+const userCache = new Map();
+const USER_CACHE_TTL = 60 * 1000; // 60 detik
+
+const getCachedUser = async (userId) => {
+  const cached = userCache.get(userId);
+  if (cached && Date.now() - cached.timestamp < USER_CACHE_TTL) {
+    return cached.data;
+  }
+  const user = await UserModel.getUserById(userId);
+  if (user) {
+    userCache.set(userId, { data: user, timestamp: Date.now() });
+  }
+  // Bersihkan cache lama secara periodik (max 500 entries)
+  if (userCache.size > 500) {
+    const now = Date.now();
+    for (const [key, value] of userCache) {
+      if (now - value.timestamp > USER_CACHE_TTL) {
+        userCache.delete(key);
+      }
+    }
+  }
+  return user;
+};
+
 // Middleware untuk autentikasi dengan JWT
 export const authenticate = async (req, res, next) => {
   try {
@@ -48,8 +73,8 @@ export const authenticate = async (req, res, next) => {
       throw jwtError;
     }
 
-    // Verify user still exists and is active
-    const user = await UserModel.getUserById(decoded.id_pengguna);
+    // Verify user still exists and is active (with cache)
+    const user = await getCachedUser(decoded.id_pengguna);
 
     if (!user) {
       return res.status(401).json({
@@ -75,6 +100,10 @@ export const authenticate = async (req, res, next) => {
 
     // Attach user to request
     req.user = user;
+    if (decoded.jurusan) {
+      req.user.jurusan = decoded.jurusan;
+    }
+    
     next();
   } catch (error) {
     console.error("❌ Authentication error:", error);
