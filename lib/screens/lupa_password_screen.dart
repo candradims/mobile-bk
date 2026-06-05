@@ -897,10 +897,69 @@ class _LupaPasswordScreenState extends State<LupaPasswordScreen>
     );
   }
 
+  Widget _buildRequirementRow(String text, bool isMet) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6, left: 4),
+      child: Row(
+        children: [
+          Icon(
+            isMet ? Icons.check_circle : Icons.radio_button_unchecked,
+            size: 16,
+            color: isMet ? AppColors.success : Colors.white.withValues(alpha: 0.5),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: TextStyle(
+              color: isMet ? Colors.white : Colors.white.withValues(alpha: 0.5),
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ============== STEP 3: RESET PASSWORD ==============
   Widget _buildStep3Reset() {
     return Column(
       children: [
+        // Informasi Syarat Password
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.secondary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.secondary.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.info_outline, color: AppColors.secondary, size: 20),
+                  SizedBox(width: 8),
+                  Text(
+                    'Syarat Password Baru:',
+                    style: TextStyle(
+                      color: AppColors.secondary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _buildRequirementRow('Minimal 8 karakter', _passwordController.text.length >= 8),
+              _buildRequirementRow('Mengandung huruf', _passwordController.text.contains(RegExp(r'[a-zA-Z]'))),
+              _buildRequirementRow('Mengandung angka', _passwordController.text.contains(RegExp(r'[0-9]'))),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+
         _buildPasswordField(),
         const SizedBox(height: 20),
         _buildConfirmPasswordField(),
@@ -959,6 +1018,7 @@ class _LupaPasswordScreenState extends State<LupaPasswordScreen>
       child: TextFormField(
         controller: _passwordController,
         obscureText: !_showPassword,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         style: const TextStyle(color: Colors.white),
         onChanged: (_) => setState(() {}),
         decoration: _inputDecoration(
@@ -977,8 +1037,14 @@ class _LupaPasswordScreenState extends State<LupaPasswordScreen>
           if (value == null || value.isEmpty) {
             return 'Password tidak boleh kosong';
           }
-          if (value.length < 6) {
-            return 'Password minimal 6 karakter';
+          if (value.length < 8) {
+            return 'Password minimal 8 karakter';
+          }
+          if (!value.contains(RegExp(r'[a-zA-Z]'))) {
+            return 'Password harus mengandung huruf';
+          }
+          if (!value.contains(RegExp(r'[0-9]'))) {
+            return 'Password harus mengandung angka';
           }
           return null;
         },
@@ -994,6 +1060,7 @@ class _LupaPasswordScreenState extends State<LupaPasswordScreen>
       child: TextFormField(
         controller: _confirmPasswordController,
         obscureText: !_showConfirmPassword,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         style: const TextStyle(color: Colors.white),
         onChanged: (_) => setState(() {}),
         decoration: _inputDecoration(
