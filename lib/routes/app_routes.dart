@@ -12,6 +12,7 @@ import '../screens/siswa/webchat/webchat_screen.dart';
 import '../screens/admin/dashboard_admin_screen.dart';
 import '../screens/admin/DataPengguna/data_pengguna_screen.dart';
 import '../screens/admin/DataSiswa/data_siswa_screen.dart';
+import '../screens/admin/DataWaliKelas/data_walikelas_screen.dart';
 import '../screens/admin/DataOrangTua/data_orangtua_screen.dart';
 import '../screens/admin/DataPelanggaran/data_pelanggaran_screen.dart';
 import '../screens/admin/DataBimbingan/data_bimbingan_screen.dart';
@@ -36,6 +37,7 @@ class AppRoutes {
   // Admin routes
   static const String dataPengguna = '/admin/data-pengguna';
   static const String dataSiswa = '/admin/data-siswa';
+  static const String dataWaliKelas = '/admin/data-walikelas';
   static const String dataOrangtua = '/admin/data-orangtua';
   static const String dataPelanggaran = '/admin/data-pelanggaran';
   static const String dataBimbingan = '/admin/data-bimbingan';
@@ -69,6 +71,7 @@ class AppRoutes {
       adminDashboard: (context) => const DashboardAdminScreen(),
       dataPengguna: (context) => const DataPenggunaScreen(),
       dataSiswa: (context) => const DataSiswaScreen(),
+      dataWaliKelas: (context) => const DataWaliKelasScreen(),
       dataOrangtua: (context) => const DataOrangTuaScreen(),
       dataPelanggaran: (context) => const DataPelanggaranScreen(),
       dataBimbingan: (context) => const DataBimbinganScreen(),
@@ -107,6 +110,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const DataPenggunaScreen());
       case dataSiswa:
         return MaterialPageRoute(builder: (_) => const DataSiswaScreen());
+      case dataWaliKelas:
+        return MaterialPageRoute(builder: (_) => const DataWaliKelasScreen());
       case dataOrangtua:
         return MaterialPageRoute(builder: (_) => const DataOrangTuaScreen());
       case dataPelanggaran:

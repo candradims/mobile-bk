@@ -62,6 +62,12 @@ class _SidebarState extends State<Sidebar> {
       color: AppColors.secondary,
     ),
     MenuItem(
+      title: "Data Wali Kelas",
+      path: "/admin/data-walikelas",
+      icon: Icons.supervisor_account,
+      color: AppColors.tertiary,
+    ),
+    MenuItem(
       title: "Data Siswa",
       path: "/admin/data-siswa",
       icon: Icons.school,

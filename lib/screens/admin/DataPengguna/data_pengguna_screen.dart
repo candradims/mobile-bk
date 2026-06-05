@@ -24,7 +24,7 @@ class _DataPenggunaScreenState extends State<DataPenggunaScreen> {
   bool _isLoading = true;
 
   List<Map<String, dynamic>> _usersData = [];
-  final List<String> _rolesOptions = ['Admin', 'Siswa', 'Orang Tua'];
+  final List<String> _rolesOptions = ['Admin', 'Siswa', 'Orang Tua', 'Wali Kelas'];
 
   @override
   void initState() {
