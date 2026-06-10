@@ -7,9 +7,11 @@ export class UserModel {
       const { data, error } = await withRetry(() =>
         supabase
           .from("pengguna")
-          .select("id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at")
+          .select(
+            "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at",
+          )
           .eq("email", email)
-          .maybeSingle()
+          .maybeSingle(),
       );
 
       if (error) throw error;
@@ -26,9 +28,11 @@ export class UserModel {
       const { data, error } = await withRetry(() =>
         supabase
           .from("pengguna")
-          .select("id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at")
+          .select(
+            "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at",
+          )
           .eq("id_pengguna", id)
-          .maybeSingle()
+          .maybeSingle(),
       );
 
       if (error) throw error;
@@ -44,7 +48,7 @@ export class UserModel {
     try {
       const { data, error } = await db.selectColumns(
         "pengguna",
-        "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at"
+        "id_pengguna, nama, email, password, role, tanggal_daftar, is_active, profile, notifikasi_last_read, created_at, updated_at",
       );
 
       if (error) throw error;
@@ -164,7 +168,9 @@ export class UserModel {
     try {
       const { data, error } = await supabase
         .from("pengguna")
-        .select("id_pengguna, nama, email, role, tanggal_daftar, is_active, notifikasi_last_read, created_at, updated_at")
+        .select(
+          "id_pengguna, nama, email, role, tanggal_daftar, is_active, notifikasi_last_read, created_at, updated_at",
+        )
         .eq("role", role);
 
       if (error) throw error;
@@ -180,8 +186,10 @@ export class UserModel {
     try {
       const { data, error } = await supabase
         .from("pengguna")
-        .select("id_pengguna, nama, email, role, tanggal_daftar, is_active, notifikasi_last_read, created_at, updated_at")
-        .eq("nama", nama)
+        .select(
+          "id_pengguna, nama, email, role, tanggal_daftar, is_active, notifikasi_last_read, created_at, updated_at",
+        )
+        .ilike("nama", nama)
         .eq("role", role)
         .maybeSingle();
 
@@ -199,7 +207,7 @@ export class UserModel {
       if (!id) throw new Error("User ID tidak boleh kosong");
 
       const updateData = {
-        notifikasi_last_read: new Date().toISOString()
+        notifikasi_last_read: new Date().toISOString(),
       };
 
       const { data, error } = await db.update("pengguna", updateData, {
@@ -214,4 +222,3 @@ export class UserModel {
     }
   }
 }
-
