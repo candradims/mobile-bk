@@ -52,189 +52,40 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
         'Authorization': 'Bearer $token',
       };
 
-      // Fetch all data in parallel
-      final results = await Future.wait([
-        http.get(
-          Uri.parse('${ApiConfig.baseUrl}/api/pengguna'),
-          headers: headers,
-        ),
-        http.get(
-          Uri.parse('${ApiConfig.baseUrl}/api/bimbingan'),
-          headers: headers,
-        ),
-        http.get(
-          Uri.parse('${ApiConfig.baseUrl}/api/daftar-pelanggaran'),
-          headers: headers,
-        ),
-        http.get(
-          Uri.parse('${ApiConfig.baseUrl}/api/daftar-pelanggaran/top5'),
-          headers: headers,
-        ),
-        http.get(
-          Uri.parse('${ApiConfig.baseUrl}/api/bimbingan/top5'),
-          headers: headers,
-        ),
-        http.get(Uri.parse('${ApiConfig.baseUrl}/api/siswa'), headers: headers),
-      ]);
+      final response = await http.get(
+        Uri.parse('${ApiConfig.baseUrl}/api/admin-dashboard/stats'),
+        headers: headers,
+      );
 
-      final penggunaRes = results[0];
-      final bimbinganRes = results[1];
-      final pelanggaranRes = results[2];
-      final top5PelanggaranRes = results[3];
-      final top5BimbinganRes = results[4];
-      final siswaRes = results[5];
-
-      // Count siswa and orang tua from pengguna
-      int totalSiswa = 0;
-      int totalWaliMurid = 0;
-
-      if (penggunaRes.statusCode == 200) {
-        final penggunaData = json.decode(penggunaRes.body);
-        if (penggunaData['success'] == true && penggunaData['data'] != null) {
-          for (var user in penggunaData['data']) {
-            final role = (user['role'] ?? '').toString().toLowerCase();
-            if (role == 'orang tua') totalWaliMurid++;
-          }
-        }
-      }
-
-      // Count bimbingan
-      int totalBimbingan = 0;
-      Map<String, Map<String, dynamic>> jurusanStats = {};
-
-      if (bimbinganRes.statusCode == 200) {
-        final bimbinganData = json.decode(bimbinganRes.body);
-        if (bimbinganData['success'] == true && bimbinganData['data'] != null) {
-          totalBimbingan = (bimbinganData['data'] as List).length;
-
-          // Count bimbingan per jurusan
-          for (var bimbingan in bimbinganData['data']) {
-            final jurusan = bimbingan['siswa']?['jurusan'] ?? 'Tidak Diketahui';
-            if (!jurusanStats.containsKey(jurusan)) {
-              jurusanStats[jurusan] = {
-                'name': jurusan,
-                'Siswa': 0,
-                'Bimbingan': 0,
-              };
-            }
-            jurusanStats[jurusan]!['Bimbingan'] =
-                (jurusanStats[jurusan]!['Bimbingan'] as int) + 1;
-          }
-        }
-      }
-
-      // Count pelanggaran and process top 4 siswa
-      int totalPelanggaran = 0;
-      List<Map<String, dynamic>> topPelanggaran = [];
-
-      if (pelanggaranRes.statusCode == 200) {
-        final pelanggaranData = json.decode(pelanggaranRes.body);
-        if (pelanggaranData['success'] == true &&
-            pelanggaranData['data'] != null) {
-          final dataList = pelanggaranData['data'] as List;
-          totalPelanggaran = dataList.length;
-
-          // Group by siswa and sum total_skor
-          Map<String, Map<String, dynamic>> siswaScores = {};
-          for (var item in dataList) {
-            final siswaId = item['siswa_id']?.toString() ?? '';
-            final namaSiswa = item['siswa']?['nama_siswa'] ?? 'Unknown';
-            final jurusan = item['siswa']?['jurusan'] ?? '-';
-            final totalSkor = item['total_skor'] ?? 0;
-
-            if (!siswaScores.containsKey(siswaId)) {
-              siswaScores[siswaId] = {
-                'siswaId': siswaId,
-                'name': namaSiswa,
-                'kelas': jurusan,
-                'poin': 0,
-              };
-            }
-            siswaScores[siswaId]!['poin'] =
-                (siswaScores[siswaId]!['poin'] as int) + (totalSkor as int);
-          }
-
-          // Sort by poin descending, get top 4
-          topPelanggaran =
-              siswaScores.values.toList()..sort(
-                (a, b) => (b['poin'] as int).compareTo(a['poin'] as int),
-              );
-          topPelanggaran = topPelanggaran.take(4).toList();
-        }
-      }
-
-      // Process top 5 pelanggaran trend
-      List<Map<String, dynamic>> pelanggaranTrend = [];
-      if (top5PelanggaranRes.statusCode == 200) {
-        final top5Data = json.decode(top5PelanggaranRes.body);
-        if (top5Data['success'] == true && top5Data['data'] != null) {
-          pelanggaranTrend =
-              (top5Data['data'] as List)
-                  .map(
-                    (item) => {
-                      'kategori': item['kategori'] ?? '-',
-                      'count': item['count'] ?? 0,
-                    },
-                  )
-                  .toList();
-        }
-      }
-
-      // Process top 5 layanan bimbingan
-      List<Map<String, dynamic>> layananBimbingan = [];
-      if (top5BimbinganRes.statusCode == 200) {
-        final top5Data = json.decode(top5BimbinganRes.body);
-        if (top5Data['success'] == true && top5Data['data'] != null) {
-          layananBimbingan =
-              (top5Data['data'] as List)
-                  .map(
-                    (item) => {
-                      'nama': item['nama'] ?? '-',
-                      'count': item['count'] ?? 0,
-                    },
-                  )
-                  .toList();
-        }
-      }
-
-      // Process siswa per jurusan for chart and total siswa
-      if (siswaRes.statusCode == 200) {
-        final siswaData = json.decode(siswaRes.body);
-        if (siswaData['success'] == true && siswaData['data'] != null) {
-          final siswaList = siswaData['data'] as List;
-          totalSiswa = siswaList.length;
+      if (response.statusCode == 200) {
+        final result = json.decode(response.body);
+        if (result['success'] == true && result['data'] != null) {
+          final data = result['data'];
+          final stats = data['stats'];
           
-          for (var siswa in siswaList) {
-            final jurusan = siswa['jurusan'] ?? 'Tidak Diketahui';
-            if (!jurusanStats.containsKey(jurusan)) {
-              jurusanStats[jurusan] = {
-                'name': jurusan,
-                'Siswa': 0,
-                'Bimbingan': 0,
-              };
+          setState(() {
+            _totalSiswa = stats['totalSiswa'] ?? 0;
+            _totalWaliMurid = stats['totalGuru'] ?? 0; // Total wali murid maps to totalGuru in backend
+            _totalBimbingan = stats['totalBimbingan'] ?? 0;
+            _totalPelanggaran = stats['totalPelanggaran'] ?? 0;
+
+            _topPelanggaran = List<Map<String, dynamic>>.from(data['topPelanggaran'] ?? []);
+            _pelanggaranTrend = List<Map<String, dynamic>>.from(data['pelanggaranTrend'] ?? []);
+            _layananBimbingan = List<Map<String, dynamic>>.from(data['layananBimbingan'] ?? []);
+            
+            // Map chart data to match UI keys
+            if (data['chartData'] != null) {
+              _chartData = (data['chartData'] as List).map((e) => <String, dynamic>{
+                'name': e['name'],
+                'Siswa': e['Siswa'],
+                'Bimbingan': e['Jumlah Bimbingan'] ?? e['Bimbingan'] ?? 0,
+              }).toList();
+            } else {
+              _chartData = [];
             }
-            jurusanStats[jurusan]!['Siswa'] =
-                (jurusanStats[jurusan]!['Siswa'] as int) + 1;
-          }
+          });
         }
       }
-
-      // Convert jurusanStats to list and sort
-      final chartData =
-          jurusanStats.values.toList()..sort(
-            (a, b) => (a['name'] as String).compareTo(b['name'] as String),
-          );
-
-      setState(() {
-        _totalSiswa = totalSiswa;
-        _totalWaliMurid = totalWaliMurid;
-        _totalBimbingan = totalBimbingan;
-        _totalPelanggaran = totalPelanggaran;
-        _topPelanggaran = topPelanggaran;
-        _pelanggaranTrend = pelanggaranTrend;
-        _layananBimbingan = layananBimbingan;
-        _chartData = chartData;
-      });
     } catch (e) {
       debugPrint('Error fetching dashboard stats: $e');
     } finally {
