@@ -35,7 +35,7 @@ class DetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nama = admin['nama'] ?? 'Admin';
+    final nama = admin['nama'] ?? 'Guru BK';
     final email = admin['email'] ?? '';
     final waktu =
         admin['waktu'] ??
@@ -161,7 +161,7 @@ class DetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Pesan dari Admin',
+                        'Pesan dari Guru BK',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.95),
                           fontSize: 16,

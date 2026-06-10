@@ -20,7 +20,7 @@ class MainLayout extends StatefulWidget {
 }
 
 class _MainLayoutState extends State<MainLayout> {
-  String _userRole = 'admin';
+  String _userRole = 'Guru BK';
   String _userName = 'User';
   String _userEmail = '';
   String? _userProfile;
@@ -41,7 +41,7 @@ class _MainLayoutState extends State<MainLayout> {
         setState(() {
           _userName = userData['nama'] ?? userData['email'] ?? 'User';
           _userEmail = userData['email'] ?? '';
-          _userRole = userData['role'] ?? 'admin';
+          _userRole = userData['role'] ?? 'Guru BK';
           final profileUrl = ApiConfig.fixUrl(userData['profile']);
           _userProfile = profileUrl.isNotEmpty ? profileUrl : null;
         });
@@ -134,7 +134,7 @@ class _MainLayoutContent extends StatefulWidget {
 }
 
 class _MainLayoutContentState extends State<_MainLayoutContent> {
-  String _userRole = 'admin';
+  String _userRole = 'Guru BK';
   String _userName = 'User';
   String _userEmail = '';
   String? _userProfile;
@@ -155,7 +155,7 @@ class _MainLayoutContentState extends State<_MainLayoutContent> {
         setState(() {
           _userName = userData['nama'] ?? userData['email'] ?? 'User';
           _userEmail = userData['email'] ?? '';
-          _userRole = userData['role'] ?? 'admin';
+          _userRole = userData['role'] ?? 'Guru BK';
           final profileUrl = ApiConfig.fixUrl(userData['profile']);
           _userProfile = profileUrl.isNotEmpty ? profileUrl : null;
         });

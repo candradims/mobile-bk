@@ -10,6 +10,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../utils/app_colors.dart';
 import '../../../services/chat_polling_service.dart';
+import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 
 class AdminChatScreen extends StatefulWidget {
   final Map<String, dynamic> siswa;
@@ -34,59 +35,7 @@ class _AdminChatScreenState extends State<AdminChatScreen> {
   String? _selectedFileName;
   String? _selectedFileType;
 
-  // Emoji list
-  final List<String> _emojis = [
-    '😀',
-    '😃',
-    '😄',
-    '😁',
-    '😅',
-    '😂',
-    '🤣',
-    '😊',
-    '😇',
-    '🙂',
-    '😉',
-    '😌',
-    '😍',
-    '🥰',
-    '😘',
-    '😗',
-    '😙',
-    '😚',
-    '😋',
-    '😛',
-    '😜',
-    '🤪',
-    '😝',
-    '🤗',
-    '🤭',
-    '🤔',
-    '🤫',
-    '🤥',
-    '😶',
-    '😏',
-    '👍',
-    '👎',
-    '👌',
-    '✌️',
-    '🤞',
-    '🤟',
-    '🤘',
-    '🤙',
-    '👋',
-    '🙏',
-    '💪',
-    '❤️',
-    '🧡',
-    '💛',
-    '💚',
-    '💙',
-    '💜',
-    '🖤',
-    '🤍',
-    '💯',
-  ];
+  // Emoji picker configuration will be set in widget
 
   bool _showEmojiPicker = false;
   Timer? _pollTimer;
@@ -1147,45 +1096,59 @@ class _AdminChatScreenState extends State<AdminChatScreen> {
 
   Widget _buildEmojiPicker() {
     return Container(
-      height: 200,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey[200]!)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
+      height: 250,
+      color: const Color(0xFFF8FAFC),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: EmojiPicker(
+        textEditingController: _messageController,
+        config: Config(
+          viewOrderConfig: const ViewOrderConfig(
+            top: EmojiPickerItem.searchBar,
+            middle: EmojiPickerItem.categoryBar,
+            bottom: EmojiPickerItem.emojiView,
           ),
-        ],
-      ),
-      child: GridView.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 8,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-        ),
-        itemCount: _emojis.length,
-        itemBuilder: (context, index) {
-          return GestureDetector(
-            onTap: () {
-              _messageController.text += _emojis[index];
-              _messageController.selection = TextSelection.fromPosition(
-                TextPosition(offset: _messageController.text.length),
+          searchViewConfig: const SearchViewConfig(
+            backgroundColor: Color(0xFFF8FAFC),
+          ),
+          emojiViewConfig: const EmojiViewConfig(
+            columns: 7,
+            emojiSizeMax: 28,
+            backgroundColor: Color(0xFFF8FAFC),
+          ),
+          categoryViewConfig: const CategoryViewConfig(
+            indicatorColor: AppColors.primary,
+            iconColorSelected: AppColors.primary,
+            backspaceColor: AppColors.primary,
+          ),
+          bottomActionBarConfig: BottomActionBarConfig(
+            customBottomActionBar: (config, state, showSearchView) {
+              return GestureDetector(
+                onTap: showSearchView,
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.search, color: Color(0xFF94A3B8), size: 18),
+                      SizedBox(width: 8),
+                      Text(
+                        'Search',
+                        style: TextStyle(
+                          color: Color(0xFF94A3B8),
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               );
             },
-            child: Container(
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-              child: Center(
-                child: Text(
-                  _emojis[index],
-                  style: const TextStyle(fontSize: 24),
-                ),
-              ),
-            ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
@@ -1227,6 +1190,13 @@ class _AdminChatScreenState extends State<AdminChatScreen> {
                       ),
                       maxLines: null,
                       textInputAction: TextInputAction.send,
+                      onTap: () {
+                        if (_showEmojiPicker) {
+                          setState(() {
+                            _showEmojiPicker = false;
+                          });
+                        }
+                      },
                       onSubmitted:
                           (_) =>
                               _selectedFileBytes != null
@@ -1235,10 +1205,14 @@ class _AdminChatScreenState extends State<AdminChatScreen> {
                     ),
                   ),
                   GestureDetector(
-                    onTap:
-                        () => setState(
-                          () => _showEmojiPicker = !_showEmojiPicker,
-                        ),
+                    onTap: () {
+                      if (!_showEmojiPicker) {
+                        FocusScope.of(context).unfocus();
+                      }
+                      setState(() {
+                        _showEmojiPicker = !_showEmojiPicker;
+                      });
+                    },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Icon(

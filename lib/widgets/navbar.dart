@@ -16,7 +16,7 @@ class Navbar extends StatefulWidget {
     this.pageTitle = 'Dashboard',
     this.userName = 'User',
     this.userEmail = '',
-    this.userRole = 'admin',
+    this.userRole = 'Guru BK',
     this.userProfile,
     this.onProfileTap,
   });
@@ -87,15 +87,13 @@ class _NavbarState extends State<Navbar> {
 
   String _getRoleDisplayName(String role) {
     switch (role.toLowerCase()) {
-      case 'admin':
-        return 'Admin';
+      case 'guru_bk':
+        return 'Guru BK';
       case 'siswa':
         return 'Siswa';
       case 'orangtua':
       case 'orang_tua':
         return 'Orang Tua';
-      case 'guru_bk':
-        return 'Guru BK';
       default:
         return 'User';
     }

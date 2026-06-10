@@ -153,14 +153,14 @@ class _LoginScreenState extends State<LoginScreen>
         final role = (authProvider.userData?['role'] ?? '').toString().toLowerCase().replaceAll(' ', '_');
 
         // Start chat polling for roles that have webchat
-        if (role == 'admin' || role == 'siswa') {
+        if (role == 'guru_bk' || role == 'siswa') {
           ChatPollingService().startPolling();
         }
 
         // Navigate to dashboard based on role
         String dashboardRoute;
         switch (role) {
-          case 'admin':
+          case 'guru_bk':
             dashboardRoute = AppRoutes.adminDashboard;
             break;
           case 'wali_kelas':

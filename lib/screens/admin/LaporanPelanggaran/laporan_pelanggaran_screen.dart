@@ -1721,8 +1721,8 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
                       pw.SizedBox(height: 60),
                       pw.Text(
                         dataToExport.isNotEmpty
-                            ? (dataToExport.first['namaKonselor'] ?? 'Admin')
-                            : 'Admin',
+                            ? (dataToExport.first['namaKonselor'] ?? 'Guru BK')
+                            : 'Guru BK',
                         style: const pw.TextStyle(
                           color: PdfColors.black,
                           fontSize: 11,

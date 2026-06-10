@@ -428,7 +428,7 @@ class _ImportDataModalState extends State<ImportDataModal> {
           _buildTemplateColumn('nama', 'Nama lengkap pengguna'),
           _buildTemplateColumn('email', 'Email pengguna'),
           _buildTemplateColumn('password', 'Password (min 6 karakter)'),
-          _buildTemplateColumn('role', 'Admin / Siswa / Orang Tua'),
+          _buildTemplateColumn('role', 'Guru BK / Siswa / Orang Tua'),
           const SizedBox(height: 14),
           Center(
             child: ElevatedButton.icon(
@@ -614,7 +614,7 @@ class _ImportDataModalState extends State<ImportDataModal> {
           const SizedBox(height: 12),
           _buildInfoItem('1', 'Download template Excel terlebih dahulu'),
           _buildInfoItem('2', 'Isi data sesuai dengan kolom yang tersedia'),
-          _buildInfoItem('3', 'Role harus: Admin, Siswa, atau Orang Tua'),
+          _buildInfoItem('3', 'Role harus: Guru BK, Siswa, atau Orang Tua'),
           _buildInfoItem('4', 'Simpan file dan upload kembali'),
         ],
       ),
@@ -776,7 +776,7 @@ class _ImportDataModalState extends State<ImportDataModal> {
 
       // Sample data (matching the web template from importRef.md)
       final sampleData = [
-        ['Admin User', 'admin@sibk.com', 'password123', 'Admin'],
+        ['Guru BK User', 'gurubk@sibk.com', 'password123', 'Guru BK'],
         ['Indah Sri', 'indah@sibk.com', 'password456', 'Siswa'],
         ['Budi Santoso', 'budi@sibk.com', 'password789', 'Orang Tua'],
       ];

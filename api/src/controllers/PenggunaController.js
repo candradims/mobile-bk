@@ -78,7 +78,7 @@ export class PenggunaController {
       }
 
       // Validasi role
-      const validRoles = ["Admin", "Siswa", "Orang Tua", "Wali Kelas"];
+      const validRoles = ["Guru BK", "Siswa", "Orang Tua", "Wali Kelas"];
       if (!validRoles.includes(role)) {
         return res.status(400).json({
           success: false,
@@ -147,7 +147,7 @@ export class PenggunaController {
 
       // Validasi role jika ada
       if (updateData.role) {
-        const validRoles = ["Admin", "Siswa", "Orang Tua", "Wali Kelas"];
+        const validRoles = ["Guru BK", "Siswa", "Orang Tua", "Wali Kelas"];
         if (!validRoles.includes(updateData.role)) {
           return res.status(400).json({
             success: false,
@@ -231,7 +231,7 @@ export class PenggunaController {
     try {
       const { role } = req.params;
 
-      const validRoles = ["Admin", "Siswa", "Orang Tua", "Wali Kelas"];
+      const validRoles = ["Guru BK", "Siswa", "Orang Tua", "Wali Kelas"];
       if (!validRoles.includes(role)) {
         return res.status(400).json({
           success: false,
@@ -300,7 +300,7 @@ export class PenggunaController {
         failed: [],
       };
 
-      const validRoles = ["Admin", "Siswa", "Orang Tua", "Wali Kelas"];
+      const validRoles = ["Guru BK", "Siswa", "Orang Tua", "Wali Kelas"];
 
       for (const row of jsonData) {
         try {
@@ -336,7 +336,12 @@ export class PenggunaController {
           // Normalize role
           if (role) {
             const roleLower = role.toString().toLowerCase().trim();
-            if (roleLower === "admin") role = "Admin";
+            if (
+              roleLower === "admin" ||
+              roleLower === "guru bk" ||
+              roleLower === "gurubk"
+            )
+              role = "Guru BK";
             else if (roleLower === "siswa") role = "Siswa";
             else if (roleLower === "orang tua" || roleLower === "orangtua")
               role = "Orang Tua";
@@ -428,7 +433,9 @@ export class PenggunaController {
         });
       }
 
-      const updatedUser = await UserModel.updateNotifikasiLastRead(parseInt(id));
+      const updatedUser = await UserModel.updateNotifikasiLastRead(
+        parseInt(id),
+      );
 
       res.status(200).json({
         success: true,
@@ -445,4 +452,3 @@ export class PenggunaController {
     }
   }
 }
-

@@ -199,6 +199,7 @@ class _SidebarState extends State<Sidebar> {
         return _orangTuaMenuItems;
       case 'wali_kelas':
         return _walikelasMenuItems;
+      case 'guru_bk':
       default:
         return _adminMenuItems;
     }

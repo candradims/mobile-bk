@@ -24,7 +24,7 @@ class _DataPenggunaScreenState extends State<DataPenggunaScreen> {
   bool _isLoading = true;
 
   List<Map<String, dynamic>> _usersData = [];
-  final List<String> _rolesOptions = ['Admin', 'Siswa', 'Orang Tua', 'Wali Kelas'];
+  final List<String> _rolesOptions = ['Guru BK', 'Siswa', 'Orang Tua', 'Wali Kelas'];
 
   @override
   void initState() {
@@ -195,7 +195,7 @@ class _DataPenggunaScreenState extends State<DataPenggunaScreen> {
 
   Color _getRoleBadgeColor(String role) {
     switch (role.toLowerCase()) {
-      case 'admin':
+      case 'guru bk':
         return const Color(0xFFef4444);
       case 'siswa':
         return const Color(0xFF3b82f6);

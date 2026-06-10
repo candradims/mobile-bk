@@ -151,13 +151,13 @@ class WebChatModel {
     return data;
   }
 
-  // Get available chat partners (Admin gets Siswa list, Siswa gets Admin list)
+  // Get available chat partners (Guru BK gets Siswa list, Siswa gets Guru BK list)
   static async getChatPartners(role) {
     let targetRole;
-    if (role.toLowerCase() === "admin") {
+    if (role.toLowerCase() === "guru bk") {
       targetRole = "Siswa";
     } else if (role.toLowerCase() === "siswa") {
-      targetRole = "Admin";
+      targetRole = "Guru BK";
     } else {
       return [];
     }
@@ -192,7 +192,10 @@ class WebChatModel {
           let jurusan = "-";
           if (jurusanMapById[partner.id_pengguna]) {
             jurusan = jurusanMapById[partner.id_pengguna];
-          } else if (partner.nama && jurusanMapByName[partner.nama.toLowerCase().trim()]) {
+          } else if (
+            partner.nama &&
+            jurusanMapByName[partner.nama.toLowerCase().trim()]
+          ) {
             jurusan = jurusanMapByName[partner.nama.toLowerCase().trim()];
           }
           return {

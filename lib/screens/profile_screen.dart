@@ -85,7 +85,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _handleBack() {
     final role = _userData?['role']?.toString().toLowerCase() ?? '';
-    if (role == 'admin') {
+    if (role == 'guru bk') {
       Navigator.pushReplacementNamed(context, AppRoutes.adminDashboard);
     } else if (role == 'siswa') {
       Navigator.pushReplacementNamed(context, AppRoutes.siswaDashboard);

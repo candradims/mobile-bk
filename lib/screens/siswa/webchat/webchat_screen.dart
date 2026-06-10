@@ -167,9 +167,9 @@ class _WebchatScreenState extends State<WebchatScreen> {
                 data.map<Map<String, dynamic>>((user) {
                   return {
                     'id': user['id_pengguna'],
-                    'nama': user['nama'] ?? 'Admin',
+                    'nama': user['nama'] ?? 'Guru BK',
                     'email': user['email'] ?? '',
-                    'role': user['role'] ?? 'admin',
+                    'role': user['role'] ?? 'Guru BK',
                     'profile': user['profile'],
                   };
                 }).toList();
@@ -641,7 +641,7 @@ class _WebchatScreenState extends State<WebchatScreen> {
                     ),
                     const SizedBox(width: 12),
                     const Text(
-                      'Daftar Admin',
+                      'Daftar Guru BK',
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 18,
@@ -661,7 +661,7 @@ class _WebchatScreenState extends State<WebchatScreen> {
                     });
                   },
                   decoration: InputDecoration(
-                    hintText: 'Cari Admin...',
+                    hintText: 'Cari Guru BK...',
                     hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
                     prefixIcon: Icon(Icons.search, color: Colors.grey[400]),
                     filled: true,
@@ -716,7 +716,7 @@ class _WebchatScreenState extends State<WebchatScreen> {
                       Icon(Icons.person_off, size: 48, color: Colors.grey[300]),
                       const SizedBox(height: 12),
                       Text(
-                        'Tidak ada admin ditemukan',
+                        'Tidak ada Guru BK ditemukan',
                         style: TextStyle(color: Colors.grey[500], fontSize: 14),
                       ),
                     ],
@@ -759,7 +759,7 @@ class _WebchatScreenState extends State<WebchatScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    admin['nama'] ?? 'Admin',
+                    admin['nama'] ?? 'Guru BK',
                     style: const TextStyle(
                       color: Color(0xFF334155),
                       fontSize: 15,

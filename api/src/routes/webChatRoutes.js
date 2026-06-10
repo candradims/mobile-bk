@@ -9,7 +9,7 @@ const router = express.Router();
 // All routes require authentication
 router.use(authenticate);
 
-// Get available chat partners (Admin sees Siswa, Siswa sees Admin)
+// Get available chat partners (Guru BK sees Siswa, Siswa sees Guru BK)
 router.get("/partners", WebChatController.getChatPartners);
 
 // Get conversations list

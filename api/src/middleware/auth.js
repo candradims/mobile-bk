@@ -103,7 +103,7 @@ export const authenticate = async (req, res, next) => {
     if (decoded.jurusan) {
       req.user.jurusan = decoded.jurusan;
     }
-    
+
     next();
   } catch (error) {
     console.error("❌ Authentication error:", error);
@@ -146,8 +146,8 @@ export const authorize = (allowedRoles) => {
   };
 };
 
-// Middleware khusus untuk Admin
-export const adminOnly = authorize(["Admin"]);
+// Middleware khusus untuk Guru BK
+export const adminOnly = authorize(["Guru BK"]);
 
 // Middleware khusus untuk Siswa
 export const siswaOnly = authorize(["Siswa"]);
@@ -155,11 +155,11 @@ export const siswaOnly = authorize(["Siswa"]);
 // Middleware khusus untuk Orang Tua
 export const orangTuaOnly = authorize(["Orang Tua"]);
 
-// Middleware untuk Admin dan Siswa
-export const adminOrSiswa = authorize(["Admin", "Siswa"]);
+// Middleware untuk Guru BK dan Siswa
+export const adminOrSiswa = authorize(["Guru BK", "Siswa"]);
 
-// Middleware untuk Admin dan Orang Tua
-export const adminOrOrangTua = authorize(["Admin", "Orang Tua"]);
+// Middleware untuk Guru BK dan Orang Tua
+export const adminOrOrangTua = authorize(["Guru BK", "Orang Tua"]);
 
 // Middleware untuk semua role
-export const allRoles = authorize(["Admin", "Siswa", "Orang Tua"]);
+export const allRoles = authorize(["Guru BK", "Siswa", "Orang Tua"]);

@@ -8,7 +8,7 @@ class DetailDataModal extends StatelessWidget {
 
   Color _getRoleBadgeColor(String role) {
     switch (role.toLowerCase()) {
-      case 'admin':
+      case 'guru bk':
         return const Color(0xFFef4444);
       case 'siswa':
         return const Color(0xFF3b82f6);
