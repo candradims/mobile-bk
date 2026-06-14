@@ -1,6 +1,7 @@
 import PelanggaranModel from "../models/PelanggaranModel.js";
 import DaftarPelanggaranModel from "../models/DaftarPelanggaranModel.js";
 import xlsx from "xlsx";
+import { logActivity } from "../utils/logger.js";
 
 const PelanggaranController = {
   // Get all pelanggaran
@@ -178,6 +179,8 @@ const PelanggaranController = {
         });
       }
 
+      await logActivity(req, 'CREATE', 'Pelanggaran', `Menambahkan jenis pelanggaran baru: ${jenis_pelanggaran} (Kode: ${kode_pelanggaran})`);
+
       return res.status(201).json({
         success: true,
         message: "Data pelanggaran berhasil ditambahkan",
@@ -256,6 +259,8 @@ const PelanggaranController = {
         });
       }
 
+      await logActivity(req, 'UPDATE', 'Pelanggaran', `Memperbarui jenis pelanggaran: ${existingData.data.jenis_pelanggaran}`);
+
       return res.status(200).json({
         success: true,
         message: "Data pelanggaran berhasil diupdate",
@@ -296,6 +301,8 @@ const PelanggaranController = {
           error: result.error.message,
         });
       }
+
+      await logActivity(req, 'DELETE', 'Pelanggaran', `Menghapus jenis pelanggaran: ${existingData.data.jenis_pelanggaran}`);
 
       return res.status(200).json({
         success: true,
@@ -402,6 +409,10 @@ const PelanggaranController = {
         } catch (rowError) {
           errors.push(`Baris ${rowNumber}: ${rowError.message}`);
         }
+      }
+
+      if (importedCount > 0) {
+        await logActivity(req, 'IMPORT', 'Pelanggaran', `Mengimpor ${importedCount} jenis pelanggaran dari file Excel`);
       }
 
       return res.status(200).json({

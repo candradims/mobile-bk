@@ -2,6 +2,7 @@ import { SiswaModel } from "../models/SiswaModel.js";
 import { UserModel } from "../models/UserModel.js";
 import OrangTuaModel from "../models/OrangTuaModel.js";
 import xlsx from "xlsx";
+import { logActivity } from "../utils/logger.js";
 
 export class SiswaController {
   // Get all siswa
@@ -148,6 +149,8 @@ export class SiswaController {
 
       const newSiswa = await SiswaModel.createSiswa(siswaData);
 
+      await logActivity(req, 'CREATE', 'Siswa', `Menambahkan data siswa baru: ${nama_siswa} (NIS: ${nis})`);
+
       res.status(201).json({
         success: true,
         message: "Siswa berhasil ditambahkan",
@@ -230,6 +233,8 @@ export class SiswaController {
 
       const updatedSiswa = await SiswaModel.updateSiswa(id, siswaData);
 
+      await logActivity(req, 'UPDATE', 'Siswa', `Memperbarui data siswa: ${existingSiswa.nama_siswa} (NIS: ${existingSiswa.nis})`);
+
       res.status(200).json({
         success: true,
         message: "Data siswa berhasil diperbarui",
@@ -260,6 +265,8 @@ export class SiswaController {
       }
 
       await SiswaModel.deleteSiswa(id);
+
+      await logActivity(req, 'DELETE', 'Siswa', `Menghapus data siswa: ${existingSiswa.nama_siswa} (NIS: ${existingSiswa.nis})`);
 
       res.status(200).json({
         success: true,
@@ -427,6 +434,8 @@ export class SiswaController {
         }
       }
 
+      await logActivity(req, 'DELETE', 'Siswa', `Menghapus massal ${result.deletedCount} data siswa jurusan ${jurusan}`);
+
       res.status(200).json({
         success: true,
         message: `Berhasil menghapus ${result.deletedCount} data siswa jurusan ${jurusan}`,
@@ -515,6 +524,10 @@ export class SiswaController {
         } catch (rowError) {
           errors.push(`NIS ${row.nis}: ${rowError.message}`);
         }
+      }
+
+      if (importedCount > 0) {
+        await logActivity(req, 'IMPORT', 'Siswa', `Mengimpor ${importedCount} data siswa dari file Excel`);
       }
 
       return res.status(200).json({

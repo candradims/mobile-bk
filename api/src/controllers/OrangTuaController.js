@@ -2,6 +2,7 @@ import OrangTuaModel from "../models/OrangTuaModel.js";
 import { UserModel } from "../models/UserModel.js";
 import { SiswaModel } from "../models/SiswaModel.js";
 import xlsx from "xlsx";
+import { logActivity } from "../utils/logger.js";
 
 const OrangTuaController = {
   // Get all orang tua
@@ -196,6 +197,8 @@ const OrangTuaController = {
         });
       }
 
+      await logActivity(req, 'CREATE', 'Orang Tua', `Menambahkan data orang tua untuk siswa ID: ${siswa_id} (Ayah: ${nama_ayah}, Ibu: ${nama_ibu})`);
+
       return res.status(201).json({
         success: true,
         message: "Data orang tua berhasil ditambahkan",
@@ -300,6 +303,8 @@ const OrangTuaController = {
         });
       }
 
+      await logActivity(req, 'UPDATE', 'Orang Tua', `Memperbarui data orang tua untuk siswa ID: ${siswa_id || existingData.data.siswa_id}`);
+
       return res.status(200).json({
         success: true,
         message: "Data orang tua berhasil diupdate",
@@ -337,6 +342,8 @@ const OrangTuaController = {
           error: result.error.message,
         });
       }
+
+      await logActivity(req, 'DELETE', 'Orang Tua', `Menghapus data orang tua (Ayah: ${existingData.data.nama_ayah}, Ibu: ${existingData.data.nama_ibu})`);
 
       return res.status(200).json({
         success: true,
@@ -503,6 +510,10 @@ const OrangTuaController = {
         } catch (rowError) {
           errors.push(`NIS ${nisValue}: ${rowError.message}`);
         }
+      }
+
+      if (importedCount > 0) {
+        await logActivity(req, 'IMPORT', 'Orang Tua', `Mengimpor ${importedCount} data orang tua dari file Excel`);
       }
 
       return res.status(200).json({

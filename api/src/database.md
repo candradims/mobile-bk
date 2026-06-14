@@ -184,3 +184,19 @@ ADD COLUMN surat_undangan TEXT;
 -- Digunakan untuk menghitung badge unread notifikasi
 ALTER TABLE pengguna
 ADD COLUMN notifikasi_last_read TIMESTAMP WITH TIME ZONE DEFAULT NOW();
+
+
+-- ============================================
+-- MIGRATION: Tambah tabel log_aktivitas
+-- ============================================
+CREATE TABLE log_aktivitas (
+  id_log BIGSERIAL PRIMARY KEY,
+  pengguna_id BIGINT NOT NULL REFERENCES pengguna(id_pengguna) ON DELETE CASCADE,
+  jenis_aktivitas VARCHAR(50) NOT NULL,
+  modul VARCHAR(50),
+  keterangan TEXT NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX idx_log_pengguna ON log_aktivitas(pengguna_id);
+CREATE INDEX idx_log_created ON log_aktivitas(created_at);

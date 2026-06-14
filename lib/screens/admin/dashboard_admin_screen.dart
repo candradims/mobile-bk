@@ -61,7 +61,7 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
         final result = json.decode(response.body);
         if (result['success'] == true && result['data'] != null) {
           final data = result['data'];
-          final stats = data['stats'];
+          final stats = data['stats'] ?? {};
           
           setState(() {
             _totalSiswa = stats['totalSiswa'] ?? 0;
@@ -69,16 +69,25 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
             _totalBimbingan = stats['totalBimbingan'] ?? 0;
             _totalPelanggaran = stats['totalPelanggaran'] ?? 0;
 
-            _topPelanggaran = List<Map<String, dynamic>>.from(data['topPelanggaran'] ?? []);
-            _pelanggaranTrend = List<Map<String, dynamic>>.from(data['pelanggaranTrend'] ?? []);
-            _layananBimbingan = List<Map<String, dynamic>>.from(data['layananBimbingan'] ?? []);
+            _topPelanggaran = (data['topPelanggaran'] as List?)
+                ?.map((item) => Map<String, dynamic>.from(item as Map))
+                .toList() ?? [];
+            _pelanggaranTrend = (data['pelanggaranTrend'] as List?)
+                ?.map((item) => Map<String, dynamic>.from(item as Map))
+                .toList() ?? [];
+            _layananBimbingan = (data['layananBimbingan'] as List?)
+                ?.map((item) => Map<String, dynamic>.from(item as Map))
+                .toList() ?? [];
             
             // Map chart data to match UI keys
             if (data['chartData'] != null) {
-              _chartData = (data['chartData'] as List).map((e) => <String, dynamic>{
-                'name': e['name'],
-                'Siswa': e['Siswa'],
-                'Bimbingan': e['Jumlah Bimbingan'] ?? e['Bimbingan'] ?? 0,
+              _chartData = (data['chartData'] as List).map((e) {
+                final map = e as Map;
+                return <String, dynamic>{
+                  'name': map['name'],
+                  'Siswa': map['Siswa'],
+                  'Bimbingan': map['Jumlah Bimbingan'] ?? map['Bimbingan'] ?? 0,
+                };
               }).toList();
             } else {
               _chartData = [];

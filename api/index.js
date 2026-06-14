@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import compression from "compression";
+import helmet from "helmet";
+import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -13,6 +15,8 @@ import bimbinganRoutes from "./src/routes/bimbinganRoutes.js";
 import daftarPelanggaranRoutes from "./src/routes/daftarPelanggaranRoutes.js";
 import webChatRoutes from "./src/routes/webChatRoutes.js";
 import waliKelasRoutes from "./src/routes/waliKelasRoutes.js";
+import adminDashboardRoutes from "./src/routes/adminDashboardRoutes.js";
+import logAktivitasRoutes from "./src/routes/logAktivitasRoutes.js";
 import { AuthController } from "./src/controllers/AuthController.js";
 import { testConnection } from "./src/config/database.js";
 import { globalLimiter, authLimiter } from "./src/middleware/rateLimiter.js";
@@ -28,10 +32,17 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
-app.use(cors());
+app.use(helmet({
+  crossOriginResourcePolicy: false, // Allow serving static uploads
+}));
+app.use(cors({
+  origin: ['http://localhost:5173', 'http://localhost:3000'],
+  credentials: true
+}));
+app.use(cookieParser());
 app.use(compression()); // Kompresi response (gzip) — mengurangi ukuran transfer 70-80%
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.json({ limit: '2mb' })); // Reduced payload limit from 10mb to 2mb
+app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
 // Rate Limiting - perlindungan global dari abuse & traffic spike
 app.use(globalLimiter);
@@ -105,6 +116,12 @@ app.use("/api/daftar-pelanggaran", daftarPelanggaranRoutes);
 
 // Mount web chat routes
 app.use("/api/web-chat", webChatRoutes);
+
+// Mount admin dashboard routes
+app.use("/api/admin-dashboard", adminDashboardRoutes);
+
+// Mount log aktivitas routes
+app.use("/api/log-aktivitas", logAktivitasRoutes);
 
 // Test database connection endpoint
 app.get("/api/test-connection", async (req, res) => {

@@ -1,5 +1,6 @@
 import { UserModel } from "../models/UserModel.js";
 import * as XLSX from "xlsx";
+import { logActivity } from "../utils/logger.js";
 
 export class PenggunaController {
   // Get all users
@@ -108,6 +109,8 @@ export class PenggunaController {
       // Response tanpa password
       const { password: _, ...userResponse } = newUser[0];
 
+      await logActivity(req, 'CREATE', 'Pengguna', `Menambahkan akun pengguna baru: ${nama} (${role})`);
+
       res.status(201).json({
         success: true,
         message: "Pengguna berhasil dibuat",
@@ -173,6 +176,8 @@ export class PenggunaController {
       // Response tanpa password
       const { password, ...userResponse } = updatedUser[0];
 
+      await logActivity(req, 'UPDATE', 'Pengguna', `Memperbarui akun pengguna: ${existingUser.nama}`);
+
       res.status(200).json({
         success: true,
         message: "Pengguna berhasil diperbarui",
@@ -211,6 +216,8 @@ export class PenggunaController {
 
       // Delete user
       await UserModel.deleteUser(parseInt(id));
+
+      await logActivity(req, 'DELETE', 'Pengguna', `Menghapus akun pengguna: ${existingUser.nama} (${existingUser.role})`);
 
       res.status(200).json({
         success: true,
@@ -336,12 +343,7 @@ export class PenggunaController {
           // Normalize role
           if (role) {
             const roleLower = role.toString().toLowerCase().trim();
-            if (
-              roleLower === "admin" ||
-              roleLower === "guru bk" ||
-              roleLower === "gurubk"
-            )
-              role = "Guru BK";
+            if (roleLower === "admin" || roleLower === "guru bk" || roleLower === "gurubk") role = "Guru BK";
             else if (roleLower === "siswa") role = "Siswa";
             else if (roleLower === "orang tua" || roleLower === "orangtua")
               role = "Orang Tua";
@@ -400,6 +402,10 @@ export class PenggunaController {
         `✅ Import complete - Success: ${results.success.length}, Failed: ${results.failed.length}`,
       );
 
+      if (results.success.length > 0) {
+        await logActivity(req, 'IMPORT', 'Pengguna', `Mengimpor ${results.success.length} akun pengguna dari file Excel`);
+      }
+
       res.status(200).json({
         success: true,
         message: `Import selesai. Berhasil: ${results.success.length}, Gagal: ${results.failed.length}`,
@@ -433,9 +439,7 @@ export class PenggunaController {
         });
       }
 
-      const updatedUser = await UserModel.updateNotifikasiLastRead(
-        parseInt(id),
-      );
+      const updatedUser = await UserModel.updateNotifikasiLastRead(parseInt(id));
 
       res.status(200).json({
         success: true,
@@ -452,3 +456,4 @@ export class PenggunaController {
     }
   }
 }
+

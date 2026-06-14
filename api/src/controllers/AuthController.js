@@ -1,4 +1,7 @@
 import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
+import { fileTypeFromFile } from "file-type";
+import fs from "fs/promises";
 import { jwtConfig } from "../config/jwt.js";
 import { UserModel } from "../models/UserModel.js";
 import { WaliKelasModel } from "../models/WaliKelasModel.js";
@@ -55,8 +58,22 @@ export class AuthController {
         });
       }
 
-      // Periksa password (dalam produksi, gunakan bcrypt untuk hashing)
-      if (user.password !== password) {
+      // Periksa password menggunakan bcrypt dengan dukungan legacy plaintext
+      let isMatch = false;
+      if (user.password.startsWith('$2b$') || user.password.startsWith('$2a$')) {
+        isMatch = await bcrypt.compare(password, user.password);
+      } else {
+        // Fallback untuk password lama (plaintext)
+        isMatch = user.password === password;
+        if (isMatch) {
+          // Migrasi otomatis ke bcrypt
+          const hashedPassword = await bcrypt.hash(password, 10);
+          await UserModel.updateUser(user.id_pengguna, { password: hashedPassword });
+          console.log(`🔒 Password pengguna ${email} otomatis dienkripsi`);
+        }
+      }
+
+      if (!isMatch) {
         return res.status(401).json({
           success: false,
           message: "Password salah",
@@ -93,11 +110,19 @@ export class AuthController {
         updated_at: user.updated_at,
       };
 
+      // Set cookie HttpOnly untuk token
+      res.cookie('authToken', token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000 // 1 hari
+      });
+
       res.status(200).json({
         success: true,
         message: "Login berhasil",
         data: userResponse,
-        token: token,
+        token: token, // Tetap dikirim untuk kompatibilitas mobile app
         expiresIn: jwtConfig.expiresIn,
       });
     } catch (error) {
@@ -301,7 +326,7 @@ export class AuthController {
       }
 
       const updatedUser = await UserModel.updateUser(user.id_pengguna, {
-        password: new_password,
+        password: await bcrypt.hash(new_password, 10),
         updated_at: new Date().toISOString(),
       });
 
@@ -328,6 +353,13 @@ export class AuthController {
     try {
       // User sudah di-attach oleh authenticate middleware
       const newToken = generateToken(req.user);
+
+      res.cookie('authToken', newToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000 // 1 hari
+      });
 
       res.status(200).json({
         success: true,
@@ -358,9 +390,22 @@ export class AuthController {
       }
 
       if (!userId) {
+        // Hapus file yang terlanjur terupload jika error
+        await fs.unlink(req.file.path).catch(console.error);
         return res.status(400).json({
           success: false,
           message: "User ID harus disertakan",
+        });
+      }
+
+      // Validasi Magic Number file menggunakan file-type
+      const fileTypeResult = await fileTypeFromFile(req.file.path);
+      if (!fileTypeResult || (fileTypeResult.mime !== 'image/jpeg' && fileTypeResult.mime !== 'image/png')) {
+        // Hapus file palsu/berbahaya
+        await fs.unlink(req.file.path).catch(console.error);
+        return res.status(400).json({
+          success: false,
+          message: "Format file tidak valid. Ekstensi atau isi file tidak sesuai.",
         });
       }
 

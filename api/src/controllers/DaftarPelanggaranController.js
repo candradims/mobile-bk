@@ -1,4 +1,5 @@
 import { DaftarPelanggaranModel } from "../models/DaftarPelanggaranModel.js";
+import { logActivity } from "../utils/logger.js";
 
 export class DaftarPelanggaranController {
   // Get all daftar pelanggaran
@@ -127,6 +128,8 @@ export class DaftarPelanggaranController {
           }
         );
 
+        await logActivity(req, 'UPDATE', 'Daftar Pelanggaran', `Menambahkan poin pelanggaran untuk siswa ID: ${siswa_id}`);
+
         return res.status(201).json({
           success: true,
           message: "Data daftar pelanggaran berhasil diperbarui (jumlah ditambahkan)",
@@ -150,6 +153,8 @@ export class DaftarPelanggaranController {
         await DaftarPelanggaranModel.createDaftarPelanggaran(
           daftarPelanggaranData
         );
+
+      await logActivity(req, 'CREATE', 'Daftar Pelanggaran', `Menambahkan daftar pelanggaran baru untuk siswa ID: ${siswa_id}`);
 
       res.status(201).json({
         success: true,
@@ -218,6 +223,8 @@ export class DaftarPelanggaranController {
 
       const updatedDaftarPelanggaran =
         await DaftarPelanggaranModel.updateDaftarPelanggaran(id, updateData);
+
+      await logActivity(req, 'UPDATE', 'Daftar Pelanggaran', `Memperbarui daftar pelanggaran ID: ${id}`);
 
       res.status(200).json({
         success: true,
@@ -368,6 +375,8 @@ export class DaftarPelanggaranController {
 
       await DaftarPelanggaranModel.deleteDaftarPelanggaran(id);
 
+      await logActivity(req, 'DELETE', 'Daftar Pelanggaran', `Menghapus daftar pelanggaran ID: ${id}`);
+
       res.status(200).json({
         success: true,
         message: "Data daftar pelanggaran berhasil dihapus",
@@ -426,6 +435,8 @@ export class DaftarPelanggaranController {
       );
 
       await Promise.all(updatePromises);
+
+      await logActivity(req, 'UPLOAD', 'Daftar Pelanggaran', `Mengupload surat panggilan orang tua/undangan untuk siswa ID: ${siswaId}`);
 
       res.status(200).json({
         success: true,
@@ -490,6 +501,8 @@ export class DaftarPelanggaranController {
       );
 
       await Promise.all(updatePromises);
+
+      await logActivity(req, 'UPLOAD', 'Daftar Pelanggaran', `Mengupload surat peringatan (SP) untuk siswa ID: ${siswaId}`);
 
       res.status(200).json({
         success: true,

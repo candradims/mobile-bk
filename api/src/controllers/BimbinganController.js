@@ -1,4 +1,5 @@
 import { BimbinganModel } from "../models/BimbinganModel.js";
+import { logActivity } from "../utils/logger.js";
 
 export class BimbinganController {
   // Get all bimbingan
@@ -193,6 +194,8 @@ export class BimbinganController {
       const notificationData =
         await BimbinganController.getNotificationRecipients(finalSiswaId);
 
+      await logActivity(req, 'CREATE', 'Bimbingan', `Menambahkan catatan bimbingan untuk siswa ID: ${finalSiswaId} (Jenis: ${jenis})`);
+
       res.status(201).json({
         success: true,
         message: "Data bimbingan berhasil ditambahkan",
@@ -262,6 +265,8 @@ export class BimbinganController {
           finalSiswaId || existing.siswa_id
         );
 
+      await logActivity(req, 'UPDATE', 'Bimbingan', `Memperbarui catatan bimbingan untuk siswa ID: ${finalSiswaId || existing.siswa_id} (Jenis: ${jenis || existing.jenis})`);
+
       res.json({
         success: true,
         message: "Data bimbingan berhasil diupdate",
@@ -292,6 +297,8 @@ export class BimbinganController {
       }
 
       await BimbinganModel.deleteBimbingan(id);
+
+      await logActivity(req, 'DELETE', 'Bimbingan', `Menghapus catatan bimbingan untuk siswa ID: ${existing.siswa_id}`);
 
       res.json({
         success: true,
@@ -384,6 +391,8 @@ export class BimbinganController {
       await BimbinganModel.updateBimbingan(bimbinganId, {
         surat_home_visit: fileUrl,
       });
+
+      await logActivity(req, 'UPLOAD', 'Bimbingan', `Mengupload surat home visit untuk bimbingan ID: ${bimbinganId}`);
 
       res.status(200).json({
         success: true,

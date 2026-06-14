@@ -115,6 +115,12 @@ class _SidebarState extends State<Sidebar> {
       icon: Icons.chat,
       color: AppColors.success,
     ),
+    MenuItem(
+      title: "Log Aktivitas",
+      path: "/admin/log-aktivitas",
+      icon: Icons.history_edu,
+      color: AppColors.tertiary,
+    ),
   ];
 
   // Menu items untuk siswa

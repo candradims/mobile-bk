@@ -27,29 +27,21 @@ const upload = multer({
 router.use(authenticate);
 
 // Dashboard Stats — endpoint terdedikasi untuk Wali Kelas
-router.get(
-  "/dashboard-stats",
-  authorize(["Wali Kelas"]),
-  WaliKelasDashboardController.getDashboardStats,
-);
+router.get("/dashboard-stats", authorize(["Wali Kelas"]), WaliKelasDashboardController.getDashboardStats);
 
 // Wali Kelas Management Routes
 router.get("/", WaliKelasController.getAllWaliKelas);
 router.get("/:id", WaliKelasController.getWaliKelasById);
 router.post("/", authorize(["Guru BK"]), WaliKelasController.createWaliKelas);
 router.put("/:id", authorize(["Guru BK"]), WaliKelasController.updateWaliKelas);
-router.delete(
-  "/:id",
-  authorize(["Guru BK"]),
-  WaliKelasController.deleteWaliKelas,
-);
+router.delete("/:id", authorize(["Guru BK"]), WaliKelasController.deleteWaliKelas);
 
 // Import route
 router.post(
   "/import",
   authorize(["Guru BK"]),
   upload.single("file"),
-  WaliKelasController.importWaliKelas,
+  WaliKelasController.importWaliKelas
 );
 
 export default router;

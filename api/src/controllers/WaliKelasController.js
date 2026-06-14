@@ -1,6 +1,7 @@
 import { WaliKelasModel } from "../models/WaliKelasModel.js";
 import { UserModel } from "../models/UserModel.js";
 import xlsx from "xlsx";
+import { logActivity } from "../utils/logger.js";
 
 export class WaliKelasController {
   // Get all wali kelas
@@ -89,6 +90,8 @@ export class WaliKelasController {
 
       const newWaliKelas = await WaliKelasModel.createWaliKelas(waliKelasData);
 
+      await logActivity(req, 'CREATE', 'Wali Kelas', `Menambahkan data wali kelas: ${nama} (${jurusan})`);
+
       res.status(201).json({
         success: true,
         message: "Wali Kelas berhasil ditambahkan",
@@ -151,6 +154,8 @@ export class WaliKelasController {
 
       const updatedWaliKelas = await WaliKelasModel.updateWaliKelas(id, waliKelasData);
 
+      await logActivity(req, 'UPDATE', 'Wali Kelas', `Memperbarui data wali kelas: ${existingWaliKelas.nama}`);
+
       res.status(200).json({
         success: true,
         message: "Data wali kelas berhasil diperbarui",
@@ -180,6 +185,8 @@ export class WaliKelasController {
       }
 
       await WaliKelasModel.deleteWaliKelas(id);
+
+      await logActivity(req, 'DELETE', 'Wali Kelas', `Menghapus data wali kelas: ${existingWaliKelas.nama}`);
 
       res.status(200).json({
         success: true,
@@ -245,6 +252,10 @@ export class WaliKelasController {
         } catch (rowError) {
           errors.push(`Error on row: ${rowError.message}`);
         }
+      }
+
+      if (importedCount > 0) {
+        await logActivity(req, 'IMPORT', 'Wali Kelas', `Mengimpor ${importedCount} data wali kelas dari file Excel`);
       }
 
       return res.status(200).json({

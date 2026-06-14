@@ -8,7 +8,7 @@ router.get(
   "/stats",
   authenticate,
   authorize("Guru BK", "Admin"),
-  AdminDashboardController.getDashboardStats,
+  AdminDashboardController.getDashboardStats
 );
 
 export default router;

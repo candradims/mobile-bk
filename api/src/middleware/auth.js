@@ -30,24 +30,26 @@ const getCachedUser = async (userId) => {
 // Middleware untuk autentikasi dengan JWT
 export const authenticate = async (req, res, next) => {
   try {
-    // Ambil token dari header Authorization
+    // Ambil token dari header Authorization atau cookie
+    let token = null;
     const authHeader = req.headers.authorization || req.headers.Authorization;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        success: false,
-        message:
-          "Token autentikasi tidak ditemukan. Silakan login terlebih dahulu.",
-      });
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      const extractedToken = authHeader.split(" ")[1];
+      if (extractedToken !== "null" && extractedToken !== "undefined") {
+        token = extractedToken;
+      }
     }
-
-    // Extract token dari "Bearer <token>"
-    const token = authHeader.split(" ")[1];
+    
+    // Fallback ke cookie jika token dari header kosong atau null
+    if (!token && req.cookies && req.cookies.authToken) {
+      token = req.cookies.authToken;
+    }
 
     if (!token) {
       return res.status(401).json({
         success: false,
-        message: "Format token tidak valid",
+        message: "Token autentikasi tidak ditemukan. Silakan login terlebih dahulu.",
       });
     }
 
@@ -103,7 +105,7 @@ export const authenticate = async (req, res, next) => {
     if (decoded.jurusan) {
       req.user.jurusan = decoded.jurusan;
     }
-
+    
     next();
   } catch (error) {
     console.error("❌ Authentication error:", error);
