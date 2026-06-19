@@ -272,8 +272,8 @@ class _LaporanPelanggaranWalikelasScreenState extends State<LaporanPelanggaranWa
           // Banner Jurusan
           if (_waliInfo['jurusan'] != '-')
             Container(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [AppColors.secondary, AppColors.tertiary],
@@ -285,21 +285,12 @@ class _LaporanPelanggaranWalikelasScreenState extends State<LaporanPelanggaranWa
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline, color: Colors.white, size: 28),
+                  const Icon(Icons.info_outline, color: Colors.white, size: 24),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Catatan Pelanggaran — Jurusan ${_waliInfo['jurusan']}',
-                          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
-                        ),
-                        const Text(
-                          'Menampilkan data pelanggaran siswa dari jurusan yang Anda tangani',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
-                        ),
-                      ],
+                    child: Text(
+                      'Riwayat Pelanggaran — Jurusan ${_waliInfo['jurusan']}',
+                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],

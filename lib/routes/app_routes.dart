@@ -25,7 +25,10 @@ import '../screens/walikelas/dashboard_walikelas_screen.dart';
 import '../screens/walikelas/laporan_bimbingan_screen.dart';
 import '../screens/walikelas/laporan_pelanggaran_screen.dart';
 
+import '../screens/splash_screen.dart';
+
 class AppRoutes {
+  static const String splash = '/splash';
   static const String login = '/login';
   static const String lupaPassword = '/lupa-password';
 
@@ -67,6 +70,7 @@ class AppRoutes {
 
   static Map<String, WidgetBuilder> getRoutes() {
     return {
+      splash: (context) => const SplashScreen(),
       login: (context) => const LoginScreen(),
       lupaPassword: (context) => const LupaPasswordScreen(),
       // Admin routes

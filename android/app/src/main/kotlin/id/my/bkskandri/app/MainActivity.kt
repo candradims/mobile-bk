@@ -1,4 +1,4 @@
-package com.example.mobile_bk
+package id.my.bkskandri.app
 
 import android.content.ContentValues
 import android.content.Intent

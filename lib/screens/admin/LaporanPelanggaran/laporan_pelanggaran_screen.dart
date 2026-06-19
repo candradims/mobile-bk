@@ -700,37 +700,7 @@ class _LaporanPelanggaranScreenState extends State<LaporanPelanggaranScreen> {
           const SizedBox(height: 12),
 
           // Jurusan Filter Row
-          Row(
-            children: [
-              Expanded(child: _buildJurusanFilterDropdown()),
-              const SizedBox(width: 8),
-              // Reset Button
-              GestureDetector(
-                onTap: _handleRefresh,
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.secondary, AppColors.tertiary],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.secondary.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.refresh,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          _buildJurusanFilterDropdown(),
 
           // Export Laporan Jurusan Button
           if (_filterJurusan.isNotEmpty) ...[

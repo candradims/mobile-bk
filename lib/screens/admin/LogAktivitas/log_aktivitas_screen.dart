@@ -551,9 +551,24 @@ class _LogAktivitasScreenState extends State<LogAktivitasScreen> {
     );
   }
 
+  List<String> _generatePageList(int currentPage, int totalPages) {
+    if (totalPages <= 5) {
+      return List.generate(totalPages, (i) => (i + 1).toString());
+    }
+    if (currentPage <= 3) {
+      return ['1', '2', '3', '...', totalPages.toString()];
+    }
+    if (currentPage >= totalPages - 2) {
+      return ['1', '...', (totalPages - 2).toString(), (totalPages - 1).toString(), totalPages.toString()];
+    }
+    return ['1', '...', currentPage.toString(), '...', totalPages.toString()];
+  }
+
   Widget _buildPagination(int totalPages, int totalItems) {
     final startIndex = (_currentPage - 1) * _itemsPerPage + 1;
     final endIndex = (_currentPage * _itemsPerPage).clamp(0, totalItems);
+
+    final pageItems = _generatePageList(_currentPage, totalPages);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -573,20 +588,26 @@ class _LogAktivitasScreenState extends State<LogAktivitasScreen> {
               _buildPageButton('Prev', _currentPage > 1, () {
                 setState(() => _currentPage--);
               }),
-              const SizedBox(width: 8),
-              ...List.generate(totalPages.clamp(0, 5), (index) {
-                final pageNum = index + 1;
+              const SizedBox(width: 4),
+              ...pageItems.map((item) {
+                if (item == '...') {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text('...', style: TextStyle(color: Colors.grey[400], fontWeight: FontWeight.bold)),
+                  );
+                }
+                final pageNum = int.parse(item);
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: _buildPageButton(
-                    '$pageNum',
+                    item,
                     true,
                     () => setState(() => _currentPage = pageNum),
                     isActive: _currentPage == pageNum,
                   ),
                 );
               }),
-              const SizedBox(width: 8),
+              const SizedBox(width: 4),
               _buildPageButton('Next', _currentPage < totalPages, () {
                 setState(() => _currentPage++);
               }),
@@ -606,7 +627,7 @@ class _LogAktivitasScreenState extends State<LogAktivitasScreen> {
     return GestureDetector(
       onTap: enabled ? onPressed : null,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           gradient:
               isActive

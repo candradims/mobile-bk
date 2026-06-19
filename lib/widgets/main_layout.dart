@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'sidebar.dart';
 import 'navbar.dart';
 import '../utils/api_config.dart';
+import 'package:flutter/services.dart';
+import '../routes/app_routes.dart';
 
 class MainLayout extends StatefulWidget {
   final Widget child;
@@ -70,34 +72,64 @@ class _MainLayoutState extends State<MainLayout> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 768;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFe7f3f5),
-      body: Column(
-        children: [
-          // Navbar
-          Builder(
-            builder: (scaffoldContext) => Navbar(
-              pageTitle: widget.pageTitle,
-              userName: _userName,
-              userEmail: _userEmail,
-              userRole: _userRole,
-              userProfile: _userProfile,
-              onProfileTap: _navigateToProfile,
-            ),
-          ),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
 
-          // Content
-          Expanded(
-            child: Container(
-              color: const Color(0xFFe7f3f5),
-              padding: EdgeInsets.all(isSmallScreen ? 12 : 24),
-              child: widget.child,
+        if (widget.pageTitle.toLowerCase() == 'dashboard') {
+          SystemNavigator.pop();
+        } else {
+          final normalizedRole = _userRole.toLowerCase().replaceAll(' ', '_');
+          String dashboardRoute;
+          switch (normalizedRole) {
+            case 'siswa':
+              dashboardRoute = AppRoutes.siswaDashboard;
+              break;
+            case 'orang_tua':
+            case 'orangtua':
+              dashboardRoute = AppRoutes.orangtuaDashboard;
+              break;
+            case 'wali_kelas':
+              dashboardRoute = AppRoutes.walikelasDashboard;
+              break;
+            case 'guru_bk':
+            default:
+              dashboardRoute = AppRoutes.adminDashboard;
+              break;
+          }
+          Navigator.pushReplacementNamed(context, dashboardRoute);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFe7f3f5),
+        body: Column(
+          children: [
+            // Navbar
+            Builder(
+              builder: (scaffoldContext) => Navbar(
+                pageTitle: widget.pageTitle,
+                userName: _userName,
+                userEmail: _userEmail,
+                userRole: _userRole,
+                userProfile: _userProfile,
+                onProfileTap: _navigateToProfile,
+              ),
             ),
-          ),
 
-          // Bottom Navigation Bar
-          Sidebar(userRole: _userRole, onLogout: _handleLogout),
-        ],
+            // Content
+            Expanded(
+              child: Container(
+                color: const Color(0xFFe7f3f5),
+                padding: EdgeInsets.all(isSmallScreen ? 12 : 24),
+                child: widget.child,
+              ),
+            ),
+
+            // Bottom Navigation Bar
+            Sidebar(userRole: _userRole, onLogout: _handleLogout),
+          ],
+        ),
       ),
     );
   }
@@ -183,34 +215,64 @@ class _MainLayoutContentState extends State<_MainLayoutContent> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isSmallScreen = screenWidth < 768;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFe7f3f5),
-      body: Column(
-        children: [
-          // Navbar
-          Builder(
-            builder: (scaffoldContext) => Navbar(
-              pageTitle: widget.pageTitle,
-              userName: _userName,
-              userEmail: _userEmail,
-              userRole: _userRole,
-              userProfile: _userProfile,
-              onProfileTap: _navigateToProfile,
-            ),
-          ),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
 
-          // Content
-          Expanded(
-            child: Container(
-              color: const Color(0xFFe7f3f5),
-              padding: EdgeInsets.all(isSmallScreen ? 12 : 24),
-              child: widget.child,
+        if (widget.pageTitle.toLowerCase() == 'dashboard') {
+          SystemNavigator.pop();
+        } else {
+          final normalizedRole = _userRole.toLowerCase().replaceAll(' ', '_');
+          String dashboardRoute;
+          switch (normalizedRole) {
+            case 'siswa':
+              dashboardRoute = AppRoutes.siswaDashboard;
+              break;
+            case 'orang_tua':
+            case 'orangtua':
+              dashboardRoute = AppRoutes.orangtuaDashboard;
+              break;
+            case 'wali_kelas':
+              dashboardRoute = AppRoutes.walikelasDashboard;
+              break;
+            case 'guru_bk':
+            default:
+              dashboardRoute = AppRoutes.adminDashboard;
+              break;
+          }
+          Navigator.pushReplacementNamed(context, dashboardRoute);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFe7f3f5),
+        body: Column(
+          children: [
+            // Navbar
+            Builder(
+              builder: (scaffoldContext) => Navbar(
+                pageTitle: widget.pageTitle,
+                userName: _userName,
+                userEmail: _userEmail,
+                userRole: _userRole,
+                userProfile: _userProfile,
+                onProfileTap: _navigateToProfile,
+              ),
             ),
-          ),
 
-          // Bottom Navigation Bar
-          Sidebar(userRole: _userRole, onLogout: _handleLogout),
-        ],
+            // Content
+            Expanded(
+              child: Container(
+                color: const Color(0xFFe7f3f5),
+                padding: EdgeInsets.all(isSmallScreen ? 12 : 24),
+                child: widget.child,
+              ),
+            ),
+
+            // Bottom Navigation Bar
+            Sidebar(userRole: _userRole, onLogout: _handleLogout),
+          ],
+        ),
       ),
     );
   }
